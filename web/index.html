@@ -88,12 +88,8 @@
         <div class="cta"><a class="btn" href="dashboard.html">Replay it in the dashboard <i data-icon="arrow-right"></i></a></div>
       </div>
 
-      <aside class="hud" id="hud" aria-live="polite">
-        <div class="hud-row"><span class="label">Park time</span><span id="hud-time" class="mono"></span></div>
-        <div class="hud-row"><span class="label">View</span><span id="hud-mode" class="hud-mode"></span></div>
-        <div class="hud-row"><span class="label" id="hud-sensor"></span><span class="hud-state"><span id="hud-verdict"></span><span id="hud-trust"></span></span></div>
-        <div class="hud-row"><span class="label">Risk</span><div class="meter hud-meter"><i id="hud-risk"></i></div><span id="hud-risk-n" class="mono"></span></div>
-      </aside>
+      <!-- Acts 1-3 as one diagram: inverter, its temperature sensor, the signal on the wire, the dashboard. Built by js/story.js. -->
+      <div class="story" id="story"></div>
 
       <!-- Chapter rail: shows where you are in the intro and lets you jump. -->
       <nav class="rail" id="rail" aria-label="Intro chapters">

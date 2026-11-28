@@ -5,6 +5,7 @@ import {
   deviceState, bbox, mountBadges, pct, num, esc, short, sensorForEvent, sensorsOf, checkName, sentence,
   verdictTag, trustTag, hydrateIcons, fmtDay, MODE_COLORS,
 } from "./core.js";
+import { createStory } from "./story.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -38,7 +39,6 @@ function renderStory() {
   const nv = focus.naive_verdict[iShow], v = focus.verdict[iShow], tr = focus.trust[iShow];
   $("act2-body").textContent = `${fmtT(T[iSwap])}: ${T6 ? T6.title : focus.id + " is tampered with"}. A dashboard that believes its sensors now reads ${VERDICTS[nv]} for ${focus.id}. The fault is still there.`;
   $("act3-body").textContent = `${T6 && T6.check ? checkName(T6.check) + ": " : ""}${T6 && T6.reason ? sentence(T6.reason) : "The signal fails the trust checks."} TrustSense marks ${focus.id} ${TRUST[tr]} and holds the verdict at ${VERDICTS[v]}.`;
-  $("hud-sensor").textContent = focus.id;
 }
 
 /* ------------------------------------------------------------------ static sections */
@@ -201,93 +201,15 @@ async function init3D() {
   /* ---------- globe: see globe.js ---------- */
   const SWITCH = 0.5;   // scroll progress at which the globe hands over to the park
   const globe = createGlobe({ THREE, SAT, Line2, LineGeometry, LineMaterial, renderer, site: D.meta.site, orbits: D.orbits, groups: GROUPS, groupOf, labelHost: $("labels"), legendEl: $("legend"), zoomFrom: 0.09, zoomTo: SWITCH });
-  const circleTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.3, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-
-  /* ---------- park scene ---------- */
-  const pScene = new THREE.Scene(); pScene.background = BG; pScene.fog = new THREE.FogExp2(0x000000, 0.0105);
-  const pCam = new THREE.PerspectiveCamera(36, 1, 1, 700);
-  const hemi = new THREE.HemisphereLight(0xdde1e6, 0x161616, 1.3); pScene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(-40, 60, 30); pScene.add(sun);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x121212, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
-  ground.rotation.x = -Math.PI / 2; pScene.add(ground);
-  const grid = new THREE.GridHelper(600, 150, 0x393939, 0x1f1f1f); grid.position.y = 0.02; grid.material.transparent = true; grid.material.opacity = 0.55; grid.material.depthWrite = false; pScene.add(grid);
-
-  const kW = 58 / Math.max(bbox.w, bbox.h * 1.9, 1e-6);
-  const cx = (bbox.x0 + bbox.x1) / 2, cy = (bbox.y0 + bbox.y1) / 2;
-  const W = (d) => new THREE.Vector3((d.x - cx) * kW, 0, (d.y - cy) * kW);
-  devices.forEach((d) => { d.w = W(d); });
-  const ext = { x0: (bbox.x0 - cx) * kW - 7, x1: (bbox.x1 - cx) * kW + 7, z0: (bbox.y0 - cy) * kW - 9, z1: (bbox.y1 - cy) * kW + 9 };
-
-  // panel rows (instanced)
-  {
-    const pw = 3.5, pd = 1.75, sx = 3.8, sz = 2.7, tmp = new THREE.Object3D(), list = [];
-    for (let z = ext.z0; z <= ext.z1; z += sz) for (let x = ext.x0; x <= ext.x1; x += sx) {
-      if (devices.some((d) => Math.hypot(d.w.x - x, d.w.z - z) < 2.6)) continue;
-      list.push([x, z]);
-    }
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0x24509a, roughness: 0.3, metalness: 0.55, emissive: 0x001d6c, emissiveIntensity: 0.7 });
-    const panels = new THREE.InstancedMesh(new THREE.BoxGeometry(pw, 0.07, pd), panelMat, list.length);
-    const legs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x393939, roughness: 0.6, metalness: 0.6 }), list.length);
-    const c = new THREE.Color();
-    list.forEach(([x, z], i) => {
-      tmp.position.set(x, 0.95, z); tmp.rotation.set(-0.42, 0, 0); tmp.updateMatrix(); panels.setMatrixAt(i, tmp.matrix);
-      c.setHSL(0.6, 0.55, 0.42 + Math.random() * 0.12); panels.setColorAt(i, c);
-      tmp.position.set(x, 0.35, z + 0.2); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); legs.setMatrixAt(i, tmp.matrix);
-    });
-    panels.instanceColor.needsUpdate = true; pScene.add(panels, legs);
-  }
-
-  const haloTex = circleTex;
-  const labelSprite = (text) => {
-    const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d");
-    x.font = '600 28px "IBM Plex Sans", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillStyle = "rgba(22,22,22,.86)"; const w = x.measureText(text).width + 24; x.fillRect(128 - w / 2, 12, w, 40);
-    x.fillStyle = "#f4f4f4"; x.fillText(text, 128, 33);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(5.2, 1.3, 1); return s;
-  };
-  const trOf = devices.find((d) => d.kind === "transformer");
-  devices.forEach((d) => {
-    const g = new THREE.Group(); g.position.copy(d.w); pScene.add(g); d.g = g;
-    const size = d.kind === "transformer" ? [3.2, 3, 2.6] : d.kind === "met" ? [0.5, 0.5, 0.5] : [1.5, 2.1, 1.1];
-    d.mat = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.5, metalness: 0.4, emissive: 0x42be65, emissiveIntensity: 0.6 });
-    if (d.kind === "met") {
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 6, 8), new THREE.MeshStandardMaterial({ color: 0x8d8d8d, roughness: 0.5, metalness: 0.7 })); mast.position.y = 3; g.add(mast);
-      d.body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), d.mat); d.body.position.y = 6.1;
-    } else { d.body = new THREE.Mesh(new THREE.BoxGeometry(...size), d.mat); d.body.position.y = size[1] / 2; }
-    g.add(d.body);
-    d.top = d.kind === "met" ? 6.6 : size[1];
-    d.beamMat = new THREE.MeshBasicMaterial({ color: 0x42be65, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    d.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.5, 1, 20, 1, true), d.beamMat); g.add(d.beam);
-    d.haloMat = new THREE.SpriteMaterial({ map: haloTex, color: 0x42be65, transparent: true, opacity: 0.5, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
-    d.halo = new THREE.Sprite(d.haloMat); d.halo.position.y = d.top * 0.7; d.halo.scale.setScalar(6); g.add(d.halo);
-    d.ringMat = new THREE.MeshBasicMaterial({ color: 0xa56eff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    d.ring = new THREE.Mesh(new THREE.TorusGeometry(d.kind === "transformer" ? 3.1 : 2.1, 0.07, 8, 64), d.ringMat); d.ring.rotation.x = Math.PI / 2; d.ring.position.y = 0.12; g.add(d.ring);
-    d.ring2 = new THREE.Mesh(new THREE.TorusGeometry(d.kind === "transformer" ? 3.1 : 2.1, 0.035, 6, 64), d.ringMat.clone()); d.ring2.rotation.x = Math.PI / 2; d.ring2.position.y = 0.12; g.add(d.ring2);
-    // dashed cage: untrusted readings are fenced off
-    const cageGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(size[0] + 1.3, d.top + 1.2, size[2] + 1.3));
-    d.cage = new THREE.LineSegments(cageGeo, new THREE.LineDashedMaterial({ color: 0xbe95ff, dashSize: 0.35, gapSize: 0.22, transparent: true, opacity: 0, depthWrite: false }));
-    d.cage.computeLineDistances(); d.cage.position.y = (d.top + 1.2) / 2; g.add(d.cage);
-    d.lab = labelSprite(d.id); d.lab.position.y = d.top + 2.1; g.add(d.lab);
-    d.cur = { c: new THREE.Color(0x42be65), risk: 0, trust: 0 };
-    if (trOf && d !== trOf && d.kind === "inverter") {
-      const pts = [d.w.clone().setY(0.05), new THREE.Vector3(d.w.x, 0.05, trOf.w.z), trOf.w.clone().setY(0.05)];
-      pScene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x8d8d8d, transparent: true, opacity: 0.35 })));
-    }
-  });
-  const focusDev = devices.find((d) => d.id === focus.id) || devices[0];
-  const vColors = VERDICT_COLORS.map((c) => new THREE.Color(c));
-
   let Wd = 1, Hd = 1;
   function resize() {
     Wd = window.innerWidth; Hd = window.innerHeight;
     renderer.setSize(Wd, Hd, false); globe.resize(Wd, Hd);
-    pCam.aspect = Wd / Hd; pCam.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize); resize();
 
   /* ---------- scroll ---------- */
-  const stage = $("stage"), caps = [...document.querySelectorAll(".cap")], hud = $("hud"), veil = $("veil");
+  const stage = $("stage"), caps = [...document.querySelectorAll(".cap")], veil = $("veil");
   const rail = [...document.querySelectorAll("#rail button")].map((el) => ({ el, bar: el.querySelector("u"), a: +el.dataset.a, b: +el.dataset.b, to: +el.dataset.to, on: null }));
   // Write a style only when its value changes. Everything animated per frame is opacity or transform on its own layer,
   // so scrolling never repaints the page over the canvas.
@@ -303,18 +225,6 @@ async function init3D() {
     visible = r.bottom > 0;
   }
   window.addEventListener("scroll", readScroll, { passive: true }); readScroll(); pSmooth = p;
-
-  const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
-  let hudKey = "";
-  function setHud(i, plain) {
-    const v = plain ? focus.naive_verdict[i] : focus.verdict[i], tr = plain ? 0 : focus.trust[i], r = plain ? focus.naive_risk[i] : focus.risk[i];
-    const key = `${i}|${plain}`; if (key === hudKey) return; hudKey = key;
-    $("hud-time").textContent = fmtT(T[i]);
-    const m = $("hud-mode"); m.textContent = plain ? "Plain dashboard" : "TrustSense"; m.className = `hud-mode ${plain ? "mode-plain" : "mode-trust"}`;
-    $("hud-verdict").innerHTML = verdictTag(v, "status-sm");
-    $("hud-trust").innerHTML = plain ? `<span class="status status-sm dim">not checked</span>` : trustTag(tr, "status-sm");
-    $("hud-risk").style.width = `${clamp(r) * 100}%`; $("hud-risk").style.background = VERDICT_COLORS[v]; $("hud-risk-n").textContent = num(r, 2);
-  }
 
   let last = performance.now(), time = 0;
   function frame() {
@@ -337,52 +247,13 @@ async function init3D() {
       put(c, "opacity", o.toFixed(3)); put(c, "visibility", o > 0.01 ? "visible" : "hidden");
       put(c, "transform", `translateY(${((1 - o) * (P < (a + b) / 2 ? 22 : -22)).toFixed(1)}px)`);
     }
-    put(veil, "opacity", ease(clamp(1 - Math.abs(P - SWITCH) / 0.06)).toFixed(3));   // a slow dip to black around the cut, never a flash
+    put(veil, "opacity", ease(clamp(1 - (SWITCH - P) / 0.06)).toFixed(3));   // the descent fades to black and stays there: acts 1-3 are a diagram, not a 3D scene
+    story.update(P);
 
     if (P < SWITCH) {
       globe.update(P, dt, Wd, Hd);
-      put(hud, "opacity", "0"); put(hud, "visibility", "hidden");
       renderer.render(globe.scene, globe.camera);
-    } else {
-      /* park */
-      globe.hideLabels();
-      const u = clamp((P - SWITCH) / (1 - SWITCH));
-      let i, plain = false;
-      if (P < 0.665) i = Math.round(lerp(iStart, Math.max(iStart, iSwap - 1), clamp((P - 0.53) / 0.12)));
-      else if (P < 0.805) { i = iShow; plain = true; }
-      else i = iShow;
-      setHud(i, plain);
-      const ho = clamp((P - 0.52) / 0.02); put(hud, "opacity", ho.toFixed(3)); put(hud, "visibility", ho > 0.01 ? "visible" : "hidden");
-
-      const zoom = ease(clamp((P - 0.6) / 0.12));
-      const land = easeOut(clamp((P - SWITCH) / 0.1));   // the descent continues: from high above the park down to the working view
-      const ang = -0.9 + u * 1.5;
-      const rad = lerp(lerp(14, 70, land), 36, zoom), hgt = lerp(lerp(210, 36, land), 18, zoom);
-      pScene.fog.density = lerp(0.004, 0.0105, land);
-      const tgt = tmpV.set(0, 1, 0).lerp(tmpV2.copy(focusDev.w).setY(2.2), zoom);
-      const wide = Wd / Hd > 1.1;
-      pCam.position.set(tgt.x + Math.sin(ang) * rad, hgt, tgt.z + Math.cos(ang) * rad);
-      pCam.lookAt(tgt);
-      // keep the subject right of the copy on wide screens
-      if (wide) pCam.setViewOffset(Wd, Hd, -Wd * 0.2, Hd * 0.06, Wd, Hd); else pCam.clearViewOffset();
-
-      const g = clamp(((D.weather && D.weather.ghi && D.weather.ghi[i]) || 0) / 900);
-      sun.intensity = 0.8 + 1.8 * g; hemi.intensity = 0.9 + 0.7 * g;
-      const k = Math.min(1, dt * 7);
-      devices.forEach((d) => {
-        const st = deviceState(d, i, plain);
-        d.cur.c.lerp(vColors[st.verdict], k); d.cur.risk += (st.risk - d.cur.risk) * k; d.cur.trust += (st.trust - d.cur.trust) * k;
-        const hot = st.verdict >= 2 ? 0.08 * Math.sin(time * 1.6) : 0;   // a slow breath, not a blink
-        d.mat.emissive.copy(d.cur.c); d.mat.emissiveIntensity = 0.42 + d.cur.risk * 1.5 + hot;
-        const bh = 0.8 + d.cur.risk * 16; d.beam.scale.set(1, bh, 1); d.beam.position.y = d.top + bh / 2; d.beamMat.color.copy(d.cur.c); d.beamMat.opacity = 0.05 + d.cur.risk * 0.5;
-        d.haloMat.color.copy(d.cur.c); d.haloMat.opacity = 0.05 + d.cur.risk * 0.32; d.halo.scale.setScalar(4 + d.cur.risk * 8);
-        const tr = clamp(d.cur.trust / 2), ph = (time * 0.6) % 1;
-        d.ringMat.opacity = tr * 0.95; d.ring.rotation.z = time * 0.4;
-        d.ring2.material.opacity = tr * (1 - ph) * 0.9; d.ring2.scale.setScalar(1 + ph * 0.9);
-        d.cage.material.opacity = tr * 0.9; d.cage.rotation.y = time * 0.25;
-      });
-      renderer.render(pScene, pCam);
-    }
+    } else globe.hideLabels();
   }
   frame();
 }
@@ -391,7 +262,9 @@ async function init3D() {
 hydrateIcons();
 renderStory();
 renderSections();
+const story = createStory({ host: $("story"), focus, iStart, iSwap, iShow, swapEvent: T6 });
 const wantsStatic = new URLSearchParams(location.search).has("static");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (wantsStatic || reduce || !webglOK()) document.documentElement.classList.add("no-3d");
-else init3D().catch((e) => { console.error("3D stage failed, using static layout", e); document.documentElement.classList.add("no-3d"); });
+const goStatic = () => { document.documentElement.classList.add("no-3d"); story.update(1); };   // static layout shows the diagram in its final state
+if (wantsStatic || reduce || !webglOK()) goStatic();
+else init3D().catch((e) => { console.error("3D stage failed, using static layout", e); goStatic(); });
