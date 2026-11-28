@@ -107,7 +107,7 @@ orbits    [{name, group, tle1, tle2}]
 
 ## 5. Уеб: landing и табло
 
-- Една дизайн система: тъмна тема, CSS променливи, шрифт Inter (вграден локално), 8-точкова мрежа, контраст по WCAG AA, управление от клавиатура, `prefers-reduced-motion`.
+- Една дизайн система: IBM Carbon v11 (тема Gray 100), CSS променливи по токените на Carbon, шрифтове IBM Plex Sans и Plex Mono (вградени локално), икони от `@carbon/icons`, 2x мрежа с 16 колони, контраст по WCAG AA, управление от клавиатура, `prefers-reduced-motion`.
 - **Landing (`index.html`)**: герой с 3D глобус (Blue Marble, атмосфера, реални орбити на Sentinel/Landsat/Galileo от TLE) → при скрол камерата слиза към Югозападна България → 3D парк с инвертори, оцветени по вердикт от `TS_DATA` → секции Problem, 4 checks, Results (числа от `results`), EU Space, бутон към таблото. Постоянен надпис „simulated sensor data".
 - **Табло (`dashboard.html`)**: карта на парка, списък с аларми, Trust Report, графика сигнал срещу очаквано, плъзгач по време с пускане, превключвател „Plain dashboard", панел за сцената от Landsat (оригинал срещу подправена), `ledger verify`, клавиши за трите момента на демото (подмяната, замръзването, скокът).
 - Three.js е вграден в `web/vendor/`, без CDN.

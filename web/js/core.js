@@ -1,11 +1,20 @@
 // Shared helpers for landing and dashboard. Reads window.TS_DATA (contract: PLAN.md section 4).
+import { icon, hydrateIcons } from "./icons.js";
+export { icon, hydrateIcons };
 export const D = window.TS_DATA;
 export const IS_SAMPLE = !!window.TS_SAMPLE;
 
 export const VERDICTS = ["OK", "WATCH", "INSPECT", "ACT"];
-export const VERDICT_COLORS = ["#34d399", "#fbbf24", "#fb923c", "#fb4f6e"];
+export const VERDICT_COLORS = ["#42be65", "#f1c21b", "#ff832b", "#fa4d56"];   // Carbon support colours
+export const VERDICT_ICONS = ["ok", "watch", "inspect", "act"];
 export const TRUST = ["trusted", "suspect", "untrusted"];
-export const TRUST_COLORS = ["#7dd3fc", "#c4b5fd", "#a78bfa"];
+export const TRUST_COLORS = ["#a8a8a8", "#be95ff", "#a56eff"];
+export const TRUST_ICONS = ["checkmark", "suspect", "untrusted"];
+export const MODE_COLORS = { trust: "#78a9ff", plain: "#ff7eb6" };
+
+// Status indicators: every state has its own shape as well as its own colour.
+export const verdictTag = (v, cls = "") => `<span class="status verdict v-${v} ${cls}">${icon(VERDICT_ICONS[v], cls.includes("status-sm") ? 14 : 16)}${VERDICTS[v]}</span>`;
+export const trustTag = (t, cls = "") => `<span class="status t-${t} ${cls}">${icon(TRUST_ICONS[t], cls.includes("status-sm") ? 14 : 16)}${TRUST[t]}</span>`;
 
 export function parseT(s) {
   if (typeof s !== "string") return NaN;
@@ -143,6 +152,6 @@ export const bbox = (() => {
 
 export function mountBadges(el) {
   if (!el) return;
-  el.insertAdjacentHTML("beforeend", `<span class="chip chip-sim" title="Park sensors are simulated on top of real Copernicus weather">simulated sensor data</span>`);
-  if (IS_SAMPLE) el.insertAdjacentHTML("beforeend", `<span class="chip chip-sample" title="Pipeline output not found; showing bundled sample">SAMPLE DATA</span>`);
+  el.insertAdjacentHTML("beforeend", `<span class="tag tag-warn" title="Park sensors are simulated on top of real Copernicus weather">Simulated sensor data</span>`);
+  if (IS_SAMPLE) el.insertAdjacentHTML("beforeend", `<span class="tag tag-red" title="Pipeline output not found; showing bundled sample">Sample data</span>`);
 }

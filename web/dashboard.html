@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustSense · Dashboard</title>
-<meta name="theme-color" content="#060a13">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060a13'/%3E%3Cpath d='M16 5l9 4v7c0 6-4 9.500-9 11-5-1.500-9-5-9-11V9z' fill='none' stroke='%235ee6d0' stroke-width='2.200'/%3E%3Cpath d='M11.500 16l3.200 3.200 6-6.400' fill='none' stroke='%235ee6d0' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#161616">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161616'/%3E%3Cpath d='M7 7h18v18H7z' fill='none' stroke='%23f4f4f4' stroke-width='2'/%3E%3Cpath d='M11.500 16.200l3.200 3.200 6-6.400' fill='none' stroke='%2378a9ff' stroke-width='2.400'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/system.css">
 <link rel="stylesheet" href="css/dashboard.css">
 <script src="data/dashboard_data.js" onerror="window.TS_PIPELINE_MISSING=true"></script>
@@ -15,103 +15,111 @@
 <a class="skip" href="#main">Skip to dashboard</a>
 
 <header class="top">
-  <a class="brand" href="index.html" aria-label="TrustSense landing page">
-    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 4.500v7.500c0 6.500-4.300 10.500-10 12-5.700-1.500-10-5.500-10-12V8.500z" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M11 16.200l3.500 3.500 6.500-7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>TrustSense</span>
-  </a>
+  <a class="brand" href="index.html" aria-label="TrustSense landing page"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h22v22H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.500 16.300l3.800 3.800 7.200-7.700" fill="none" stroke="#78a9ff" stroke-width="2.600"/></svg><span>TrustSense <span>Operations</span></span></a>
   <span class="site" id="site"></span>
   <span id="badges" class="badges"></span>
   <div class="spacer"></div>
-  <div class="seg" role="group" aria-label="Dashboard mode">
+  <span class="label mode-label">View</span>
+  <div class="switcher" role="group" aria-label="Dashboard mode">
     <button id="mode-trust" type="button" aria-pressed="true">TrustSense</button>
     <button id="mode-plain" type="button" aria-pressed="false" title="Same risk maths, no trust checks (P)">Plain dashboard</button>
   </div>
-  <span class="chip" id="ledger-chip" title="Hash chain signed with ed25519"></span>
+  <span class="ledger-state" id="ledger-chip" title="Hash chain signed with ed25519"></span>
 </header>
 
+<nav class="scenario" aria-label="Demo scenario">
+  <span class="label">Scenario</span>
+  <div class="moments" id="moments" role="group" aria-label="Demo moments"></div>
+  <span class="scenario-now" id="moment-title" aria-live="polite"></span>
+</nav>
+
 <main id="main">
-  <div class="mode-banner" id="mode-banner" role="status" hidden>Plain dashboard: sensor readings are believed as they arrive. No trust checks.</div>
+  <div class="note mode-banner" id="mode-banner" role="status" hidden><i data-icon="info" data-size="20"></i><span><b>Plain dashboard.</b> Sensor readings are believed as they arrive. No trust checks are applied.</span></div>
 
   <div class="grid">
-    <section class="card pane" aria-labelledby="h-map">
-      <div class="pane-h"><h2 id="h-map">Park</h2><span class="dim small" id="map-sub"></span></div>
-      <div class="map-wrap"><svg id="map" role="group" aria-label="Park map. Select a device."></svg></div>
+    <section class="pane pane-park" aria-labelledby="h-map">
+      <div class="pane-h"><h2 id="h-map">Park</h2><span class="helper" id="map-sub"></span></div>
+      <div class="map-wrap"><svg id="map" role="group" aria-label="Park single-line diagram. Select a device."></svg></div>
       <div class="legend-row">
-        <span class="lg"><i class="sw" style="background:var(--ok)"></i>OK</span>
-        <span class="lg"><i class="sw" style="background:var(--watch)"></i>Watch</span>
-        <span class="lg"><i class="sw" style="background:var(--inspect)"></i>Inspect</span>
-        <span class="lg"><i class="sw" style="background:var(--act)"></i>Act</span>
+        <span class="lg"><i class="sw v-0"></i>OK</span>
+        <span class="lg"><i class="sw v-1"></i>Watch</span>
+        <span class="lg"><i class="sw v-2"></i>Inspect</span>
+        <span class="lg"><i class="sw v-3"></i>Act</span>
         <span class="lg lg-trust"><i class="sw sw-ring"></i>Untrusted</span>
       </div>
-      <div class="moments" id="moments" role="group" aria-label="Demo moments"></div>
+      <div class="sig-scroll"><table id="signals" aria-label="Signals"></table></div>
     </section>
 
-    <section class="card pane" aria-labelledby="h-signal">
+    <section class="pane pane-signal" aria-labelledby="h-signal">
       <div class="pane-h">
-        <h2 id="h-signal">Signal</h2>
+        <h2 id="h-signal" class="h-big">Signal</h2>
         <span id="sel-chips" class="sel-chips"></span>
         <div class="spacer"></div>
-        <div class="seg seg-sm" role="group" aria-label="Chart window">
+        <div class="switcher switcher-sm" role="group" aria-label="Chart window">
           <button type="button" data-win="144">24 h</button>
           <button type="button" data-win="288" aria-pressed="true">48 h</button>
           <button type="button" data-win="1008">Week</button>
         </div>
       </div>
       <div class="readout" id="readout"></div>
-      <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Sensor value against expected value over time"></canvas></div>
+      <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Sensor value against expected value over time"></canvas><div class="tip" id="tip" hidden></div></div>
       <div class="chart-legend">
-        <span class="lg"><i class="ln" style="background:#e8eef8"></i>Measured</span>
+        <span class="lg"><i class="ln" style="background:#f4f4f4"></i>Measured</span>
         <span class="lg"><i class="ln ln-dash"></i>Expected by physics</span>
-        <span class="lg lg-trust"><i class="sw sw-hatch"></i>Untrusted</span>
-        <span class="lg"><i class="ln" style="background:var(--accent)"></i>Risk, TrustSense</span>
-        <span class="lg"><i class="ln" style="background:#ff8fa5"></i>Risk, plain</span>
+        <span class="lg lg-trust"><i class="sw-hatch"></i>Untrusted</span>
+        <span class="lg lg-trust"><i class="ln" style="background:var(--mode-trust)"></i>Risk, TrustSense</span>
+        <span class="lg"><i class="ln" style="background:var(--mode-plain)"></i>Risk, plain</span>
+        <span class="lg helper chart-hint">Click or drag the chart to move in time</span>
       </div>
-      <div class="sensor-chips" id="sensor-chips" role="group" aria-label="Sensors"></div>
     </section>
 
     <div class="col">
-      <section class="card pane report" aria-labelledby="h-report" aria-live="polite">
-        <div class="pane-h"><h2 id="h-report">Trust Report</h2><span class="dim small" id="report-at"></span></div>
+      <section class="pane report" aria-labelledby="h-report" aria-live="polite">
+        <div class="pane-h"><h2 id="h-report">Trust report</h2><span class="helper" id="report-at"></span></div>
         <div id="report"></div>
       </section>
-      <section class="card pane alarms" aria-labelledby="h-alarms">
-        <div class="pane-h"><h2 id="h-alarms">Alarms</h2><span class="chip" id="alarm-count"></span></div>
+      <section class="pane alarms" aria-labelledby="h-alarms">
+        <div class="pane-h"><h2 id="h-alarms">Alarms</h2><span class="helper" id="alarm-count"></span></div>
         <ol id="alarms"></ol>
       </section>
     </div>
   </div>
 
   <div class="grid2">
-    <section class="card pane" aria-labelledby="h-scene">
-      <div class="pane-h"><h2 id="h-scene">Satellite scene check</h2><span class="dim small" id="scene-id"></span></div>
+    <section class="pane" aria-labelledby="h-scene">
+      <div class="pane-h"><h2 id="h-scene">Satellite scene check</h2><span class="helper mono" id="scene-id"></span></div>
       <div id="scene"></div>
     </section>
-    <section class="card pane" aria-labelledby="h-results">
-      <div class="pane-h"><h2 id="h-results">Evaluation</h2><span class="dim small" id="results-sub"></span></div>
+    <section class="pane" aria-labelledby="h-results">
+      <div class="pane-h"><h2 id="h-results">Evaluation</h2><span class="helper" id="results-sub"></span></div>
       <div class="table-scroll"><table id="results"></table></div>
       <div class="sweep" id="sweep"></div>
       <details class="more notes" id="results-notes" hidden></details>
     </section>
-    <section class="card pane" aria-labelledby="h-ledger">
+    <section class="pane" aria-labelledby="h-ledger">
       <div class="pane-h"><h2 id="h-ledger">Ledger and sources</h2></div>
       <div id="ledger"></div>
-      <ul id="sources" class="sources"></ul>
+      <details class="more"><summary id="sources-n"></summary><ul id="sources" class="sources"></ul></details>
     </section>
   </div>
 </main>
 
-<footer class="scrub glass" aria-label="Time controls">
-  <button class="btn btn-sm play" id="play" type="button" aria-label="Play" title="Space">▶</button>
+<footer class="scrub" aria-label="Time controls">
+  <div class="transport">
+    <button class="btn btn-ghost btn-icon btn-md" id="prev" type="button" aria-label="Previous event" title="Previous event ([)"><i data-icon="prev" data-size="20"></i></button>
+    <button class="btn btn-icon btn-md play" id="play" type="button" aria-label="Play" title="Play or pause (Space)"></button>
+    <button class="btn btn-ghost btn-icon btn-md" id="next" type="button" aria-label="Next event" title="Next event (])"><i data-icon="next" data-size="20"></i></button>
+  </div>
   <label class="sr-only" for="speed">Playback speed</label>
   <select id="speed" class="select"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option><option value="12">12×</option></select>
-  <strong id="clock" class="num clock"></strong>
+  <span id="clock" class="mono clock"></span>
   <div class="track">
     <div class="ticks" id="ticks" aria-hidden="true"></div>
     <label class="sr-only" for="range">Time</label>
     <input id="range" type="range" min="0" step="1" value="0">
     <div class="days" id="days" aria-hidden="true"></div>
   </div>
-  <span class="keys dim small"><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> step · <span id="keys-moments"></span> moments · <kbd>P</kbd> plain</span>
+  <span class="keys helper"><kbd>Space</kbd> play <kbd>←</kbd><kbd>→</kbd> step <kbd>[</kbd><kbd>]</kbd> event <span id="keys-moments"></span> moment <kbd>P</kbd> plain</span>
 </footer>
 
 <script type="module" src="js/dashboard.js"></script>

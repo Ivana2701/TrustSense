@@ -3,6 +3,7 @@
 import {
   D, sensors, devices, events, eventById, idxOf, T, N, fmtT, VERDICTS, VERDICT_COLORS, TRUST, TRUST_COLORS,
   deviceState, bbox, mountBadges, pct, num, esc, short, sensorForEvent, sensorsOf, checkName, sentence,
+  verdictTag, trustTag, hydrateIcons, fmtDay, MODE_COLORS,
 } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -39,8 +40,55 @@ function renderStory() {
 }
 
 /* ------------------------------------------------------------------ static sections */
+// The swap in one figure: measured against expected on top, the two risk scores underneath. Drawn from TS_DATA.
+function drawStory() {
+  const host = $("story-plot"), W = Math.max(320, Math.round(host.clientWidth));
+  if (!W || !focus) return;
+  const s = focus, i0 = Math.max(0, iStart - 24), i1 = Math.min(N - 1, swapEnd + 18);
+  const L = 40, R = 12, TOP = 56, vH = W < 560 ? 150 : 210, GAP = 40, rH = 72, BOT = 26, H = TOP + vH + GAP + rH + BOT, pw = W - L - R, ry0 = TOP + vH + GAP;
+  const X = (k) => L + ((k - i0) / (i1 - i0)) * pw;
+  let lo = Infinity, hi = -Infinity;
+  for (let k = i0; k <= i1; k++) { lo = Math.min(lo, s.values[k], s.expected[k]); hi = Math.max(hi, s.values[k], s.expected[k]); }
+  lo = Math.floor(lo / 10) * 10; hi = Math.ceil(hi / 10) * 10;
+  const Y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * vH, RY = (v) => ry0 + (1 - clamp(v)) * rH;
+  const path = (arr, y, pred) => { let d = "", pen = false; for (let k = i0; k <= i1; k++) { if (pred && !pred(k)) { pen = false; continue; } d += `${pen ? "L" : "M"}${X(k).toFixed(1)} ${y(arr[k]).toFixed(1)}`; pen = true; } return d; };
+  let g = `<defs><pattern id="st-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="rgba(165,110,255,.4)"/></pattern></defs>`;
+  for (let n = 0; n <= 4; n++) { const v = lo + ((hi - lo) * n) / 4, y = Math.round(Y(v)) + 0.5; g += `<path d="M${L} ${y}H${W - R}" stroke="#393939"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  for (const v of [0, 1]) { const y = Math.round(RY(v)) + 0.5; g += `<path d="M${L} ${y}H${W - R}" stroke="#393939"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${v}</text>`; }
+  g += `<text x="${L}" y="${TOP - 10}">${esc(s.label)}, ${esc(s.unit)}</text><text x="${L}" y="${ry0 - 12}">Risk score</text>`;
+  const every = W < 560 ? 12 : 6;
+  for (let k = i0; k <= i1; k++) { const d = new Date(T[k]); if (d.getUTCMinutes() || d.getUTCHours() % every) continue; const x = Math.round(X(k)) + 0.5, mid = d.getUTCHours() === 0;
+    g += `<path d="M${x} ${ry0 + rH}v4" stroke="#6f6f6f"/><text x="${x}" y="${H - 6}" text-anchor="middle"${mid ? ' class="ann"' : ""}>${mid ? fmtDay(T[k]) : String(d.getUTCHours()).padStart(2, "0") + ":00"}</text>`; }
+  // untrusted stretches
+  let a = -1;
+  for (let k = i0; k <= i1 + 1; k++) { const on = k <= i1 && s.trust[k] === 2; if (on && a < 0) a = k; if (!on && a >= 0) {
+    const xa = X(a), w = X(Math.min(k, i1)) - xa; g += `<rect x="${xa}" y="${TOP}" width="${w}" height="${vH}" fill="url(#st-hatch)"/><rect x="${xa}" y="${ry0}" width="${w}" height="${rH}" fill="url(#st-hatch)"/><path d="M${xa} ${TOP + vH}h${w}" stroke="#a56eff" stroke-width="2"/>`; a = -1; } }
+  g += `<path d="${path(s.expected, Y)}" fill="none" stroke="#8d8d8d" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g += `<path d="${path(s.values, Y)}" fill="none" stroke="#f4f4f4" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<path d="${path(s.values, Y, (k) => s.trust[k] === 2)}" fill="none" stroke="#be95ff" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<path d="${path(s.naive_risk, RY)}" fill="none" stroke="${MODE_COLORS.plain}" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<path d="${path(s.risk, RY)}" fill="none" stroke="${MODE_COLORS.trust}" stroke-width="2" stroke-linejoin="round"/>`;
+  // annotations
+  const mark = (k, text, row) => { const x = Math.round(X(k)) + 0.5, right = x > W - 190; return `<path d="M${x} ${TOP - 44 + row * 18}V${ry0 + rH}" stroke="#f4f4f4" stroke-dasharray="2 3"/><text class="ann" x="${x + (right ? -6 : 6)}" y="${TOP - 32 + row * 18}" text-anchor="${right ? "end" : "start"}">${esc(text)}</text>`; };
+  if (F1 && F1.a >= i0) g += mark(F1.a, `${fmtT(F1.tStart, false)} real fault begins`, 0);
+  g += mark(iSwap, `${fmtT(T[iSwap], false)} feed replaced`, 1);
+  const iEnd = Math.min(i1, iShow + 30);
+  if (W >= 560) g += `<text class="halo" x="${X(iEnd)}" y="${RY(s.risk[iEnd]) - 8}" style="fill:${MODE_COLORS.trust}">TrustSense holds ${VERDICTS[s.verdict[iEnd]]}</text><text class="halo" x="${X(iEnd)}" y="${RY(s.naive_risk[iEnd]) - 8}" style="fill:${MODE_COLORS.plain}">Plain dashboard reads ${VERDICTS[s.naive_verdict[iEnd]]}</text>`;
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Measured and expected value of ${esc(s.label)} with the risk score of a plain dashboard and of TrustSense">${g}</svg>`;
+}
+
 function renderSections() {
   mountBadges($("badges"));
+  // figure
+  $("story-title").textContent = T6 ? sentence(T6.title) : `${focus.label}: a manipulated signal`;
+  $("story-sub").textContent = "Simulated sensor on real ERA5 weather. Same numbers as the dashboard.";
+  $("story-fig").hidden = false;
+  drawStory();
+  new ResizeObserver(drawStory).observe($("story-plot"));
+
+  const NEXT = D.next_steps || {}, FALL = ["No action.", "Keep watching.", "Send a technician to inspect.", "Act now."];
+  $("ladder").innerHTML = VERDICTS.map((_, v) => `<li>${verdictTag(v)}<span>${esc(NEXT[`${v}t`] || FALL[v])}</span></li>`).join("");
+
   const R = D.results || {}, methods = R.methods || [];
   const us = methods.find((m) => /^ts$|trust/i.test(m.id) || /trustsense/i.test(m.name)) || methods[methods.length - 1];
   const others = methods.filter((m) => m !== us);
@@ -48,17 +96,17 @@ function renderSections() {
   const cnt = (x) => (x == null ? "–" : x <= 1.0001 && !Number.isInteger(x) || x <= 1 ? pct(x) : String(x));
   const hf = (m) => (m.hidden_faults_total != null ? `${m.hidden_faults_caught} of ${m.hidden_faults_total}` : cnt(m.hidden_faults_caught));
   if (us) {
-    const bT = best("tamper_recall"), bH = best("hidden_faults_caught"), bF = best("false_alarms_per_week", -1);
+    const bT = best("tamper_recall"), bH = best("hidden_faults_caught"), bF = best("false_alarms_per_week", -1), bR = best("fault_recall");
     $("results-lead").textContent = `${R.weeks ?? "–"} weeks of real 2025 weather, injected faults and manipulations with known ground truth, four methods.`;
     $("stats").innerHTML = [
-      ["hero-stat", pct(us.tamper_recall), "of manipulations caught", bT && bT.tamper_recall != null ? `best baseline: ${pct(bT.tamper_recall)} (${esc(bT.name)})` : "baselines have no trust checks"],
-      ["", hf(us), us.hidden_faults_total != null || us.hidden_faults_caught > 1 ? "hidden faults still raised" : "of hidden faults still raised", bH && bH.hidden_faults_caught != null ? `best baseline: ${hf(bH)}` : ""],
-      ["", pct(us.fault_recall), "of real faults alarmed", ""],
-      ["", num(us.false_alarms_per_week, 1), "false alarms per week", bF ? `best baseline: ${num(bF.false_alarms_per_week, 1)}` : ""],
-    ].map(([c, b, s, sm]) => `<div class="card stat ${c}"><b>${b}</b><span>${s}</span><small>${sm}</small></div>`).join("");
-    const bar = (x) => `<div class="bar-cell"><div class="meter"><i style="width:${clamp(x <= 1.0001 ? x : x / 100) * 100}%"></i></div><span>${pct(x)}</span></div>`;
+      [pct(us.tamper_recall), "of manipulations caught", bT && bT.tamper_recall != null ? `best baseline: ${pct(bT.tamper_recall)} (${esc(bT.name)})` : "baselines have no trust checks"],
+      [hf(us), us.hidden_faults_total != null || us.hidden_faults_caught > 1 ? "hidden faults still raised" : "of hidden faults still raised", bH && bH.hidden_faults_caught != null ? `best baseline: ${hf(bH)}` : ""],
+      [pct(us.fault_recall), "of real faults alarmed", bR ? `best baseline: ${pct(bR.fault_recall)} (${esc(bR.name)})` : ""],
+      [num(us.false_alarms_per_week, 1), "false alarms per week", bF ? `lowest baseline: ${num(bF.false_alarms_per_week, 1)} (${esc(bF.name)})` : ""],
+    ].map(([b, sp, sm]) => `<div class="stat"><b>${b}</b><span>${sp}</span><small>${sm}</small></div>`).join("");
+    const bar = (x) => x == null ? `<span class="dim">no trust checks</span>` : `<div class="bar-cell"><div class="meter"><i style="width:${clamp(x <= 1.0001 ? x : x / 100) * 100}%"></i></div><span>${pct(x)}</span></div>`;
     $("methods").innerHTML = `<thead><tr><th>Method</th><th>Manipulations caught</th><th>Precision</th><th>Real faults alarmed</th><th>Hidden faults raised</th><th>False alarms / week</th></tr></thead><tbody>` +
-      methods.map((m) => `<tr class="${m === us ? "is-us" : ""}"><td>${esc(m.name)}</td><td>${bar(m.tamper_recall)}</td><td>${pct(m.tamper_precision)}</td><td>${pct(m.fault_recall)}</td><td>${hf(m)}</td><td>${num(m.false_alarms_per_week, 1)}</td></tr>`).join("") + `</tbody>`;
+      methods.map((m) => `<tr class="${m === us ? "is-us" : ""}"><td>${esc(m.name)}</td><td>${bar(m.tamper_recall)}</td><td>${pct(m.tamper_precision)}</td><td>${bar(m.fault_recall)}</td><td>${hf(m)}</td><td>${num(m.false_alarms_per_week, 1)}</td></tr>`).join("") + `</tbody>`;
   } else { $("results-lead").textContent = "Evaluation results are not available yet."; }
   const CASE = { J1: "Injected jump", T1: "Clock shift", T3: "Wrong units", T4: "Swapped layer", T5: "Patched scene", T6: "Replayed neighbour", T7: "Frozen value" };
   const sweeps = (R.sweep && R.sweep.length) ? R.sweep : ((D.scene || {}).sweep || []);
@@ -66,18 +114,26 @@ function renderSections() {
     const p = s.points || [];
     let spark = "";
     if (p.length > 1) {
-      const pts = p.map((q, i) => `${(i / (p.length - 1)) * 100},${34 - clamp(q.rate) * 30}`).join(" ");
-      spark = `<svg viewBox="0 0 100 36" preserveAspectRatio="none" role="img" aria-label="Detection rate by magnitude"><polyline points="${pts}" fill="none" stroke="#5ee6d0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+      const xy = p.map((q, i) => [(i / (p.length - 1)) * 100, 52 - clamp(q.rate) * 48]);
+      const at = p.findIndex((q) => q.mag === s.smallest_detected);
+      spark = `<svg viewBox="0 0 100 56" preserveAspectRatio="none" role="img" aria-label="Detection rate by magnitude, from ${esc(p[0].mag)} to ${esc(p[p.length - 1].mag)} ${esc(s.unit || "")}">
+        <path d="M0 52H100" stroke="#525252" vector-effect="non-scaling-stroke"/><path d="M0 4H100" stroke="#393939" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>
+        ${at >= 0 ? `<path d="M${xy[at][0]} 0V52" stroke="#f4f4f4" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>` : ""}
+        <polyline points="${xy.map((q) => q.join(",")).join(" ")}" fill="none" stroke="#78a9ff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        ${xy.map((q) => `<path d="M${q[0]} ${q[1]}h0" stroke="#78a9ff" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join("")}</svg>
+        <div class="sweep-axis"><span>${esc(p[0].mag)}</span><span>${esc(p[p.length - 1].mag)} ${esc(s.unit || "")}</span></div>`;
     }
-    return `<div class="card"><span class="chip trust t-2">${esc(s.case)}</span> <span class="muted small">${esc(CASE[s.case] || "")}</span>${s.direction || s.label ? `<span class="dim small sweep-cap">${esc(s.direction || s.label)}</span>` : ""}<b>${s.smallest_detected == null ? "not caught" : esc(s.smallest_detected)} <small>${typeof s.smallest_detected === "number" ? esc(s.unit || "") : ""}</small></b>${spark}</div>`;
+    return `<div class="sweep-tile"><h4><code>${esc(s.case)}</code>${esc(CASE[s.case] || "")}</h4><p class="helper sweep-cap">${esc(s.direction || s.label || "")}</p>
+      <b>${s.smallest_detected == null ? "not caught" : esc(s.smallest_detected)} <small>${typeof s.smallest_detected === "number" ? esc(s.unit || "") : ""}</small></b>${spark}</div>`;
   }).join("");
 
   const notes = Array.isArray(R.notes) ? R.notes : R.notes ? [R.notes] : [];
   $("results-notes").innerHTML = notes.length ? `<h3>How to read these numbers</h3><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
-  $("sources").innerHTML = (D.meta.sources || []).map((s) => `<article class="card source"><h3>${esc(s.name)}</h3>
-    <p class="meta">${esc(s.service || "")}${s.dataset ? " · <code>" + esc(s.dataset) + "</code>" : ""}</p>
-    <p class="meta">via ${esc(s.via || "–")}${s.retrieved_at ? " · " + esc(String(s.retrieved_at).slice(0, 16).replace("T", " ")) + " UTC" : ""}</p>
-    ${s.sha256 ? `<p class="hash" title="${esc(s.sha256)}">sha256 ${esc(short(s.sha256, 12))}</p>` : ""}</article>`).join("");
+  const src = D.meta.sources || [];
+  $("sources").innerHTML = src.length ? `<thead><tr><th>File</th><th>Service</th><th>Retrieved via</th><th>Retrieved</th><th>sha256</th></tr></thead><tbody>` + src.map((s) => `<tr><td>${esc(s.name)}</td>
+    <td>${esc(s.service || "")}${s.dataset ? `<small>${esc(s.dataset)}</small>` : ""}</td><td>${esc(s.via || "–")}</td>
+    <td class="num" style="white-space:nowrap">${s.retrieved_at ? esc(String(s.retrieved_at).slice(0, 16).replace("T", " ")) + " UTC" : "–"}</td>
+    <td>${s.sha256 ? `<span class="hash" title="${esc(s.sha256)}">${esc(short(s.sha256, 8))}</span>` : "–"}</td></tr>`).join("") + `</tbody>` : "";
 
   const sc = D.scene || {}, ems = sc.ems || {}, s2 = sc.s2 || {};
   if (ems.code) {
@@ -92,25 +148,31 @@ function renderSections() {
 
   facts.push("When the sky is full of real heat, a quiet fake reading is easy to miss.");
   $("fire-fact").innerHTML = facts.join(" ");
-  if (sc.statement) $("fire-fact").closest("p").insertAdjacentHTML("afterend", `<p class="muted statement">${esc(sc.statement)}</p>`);
+  if (sc.statement) $("figs").insertAdjacentHTML("afterend", `<p class="statement">${esc(sc.statement)}</p>`);
 
-  // Real imagery, only if the pipeline delivered it.
+  // Real imagery, only if the pipeline delivered it. Slots keep the order fixed whichever file loads first.
   const figs = [
     [s2.pre_png, "Before", "Sentinel-2 SWIR composite before the fire"],
     [s2.fire_png, "During", "Sentinel-2 SWIR composite of the active fire"],
     [s2.dnbr_png, "Burned area", burned ? `dNBR burn severity, about ${Math.round(burned).toLocaleString("en")} ha` : "dNBR burn severity"],
   ].filter((f) => f[0]);
-  figs.forEach(([src, title, text]) => {
-    const fig = document.createElement("figure");
+  figs.forEach(([src2, title, text]) => {
+    const fig = document.createElement("figure"); fig.hidden = true; $("figs").append(fig);
     const img = new Image();
-    img.alt = text;
-    img.onload = () => { fig.append(img); fig.insertAdjacentHTML("beforeend", `<figcaption><strong>${esc(title)}</strong>${esc(text)}</figcaption>`); $("figs").append(fig); };
-    img.src = src;
+    img.alt = text; img.loading = "lazy";
+    img.onload = () => { fig.append(img); fig.insertAdjacentHTML("beforeend", `<figcaption><strong>${esc(title)}</strong>${esc(text)}</figcaption>`); fig.hidden = false; };
+    img.onerror = () => fig.remove();
+    img.src = src2;
   });
+
+  // header: mark the section being read
+  const links = [...document.querySelectorAll(".shell nav a")];
+  const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle("is-current", l.getAttribute("href") === `#${e.target.id}`)); else links.find((l) => l.getAttribute("href") === `#${e.target.id}`)?.classList.remove("is-current"); }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll(".sec[id]").forEach((x) => spy.observe(x));
 }
 
 /* ------------------------------------------------------------------ 3D */
-const GROUPS = { sentinel: ["Sentinel", "#5ee6d0"], landsat: ["Landsat", "#ffb454"], galileo: ["Galileo", "#8ea8ff"], other: ["Other", "#ffffff"] };
+const GROUPS = { sentinel: ["Sentinel", "#33b1ff"], landsat: ["Landsat", "#ff832b"], galileo: ["Galileo", "#be95ff"], other: ["Other", "#f4f4f4"] };
 const groupOf = (o) => { const s = `${o.group || ""} ${o.name || ""}`.toLowerCase(); return s.includes("sentinel") ? "sentinel" : s.includes("landsat") ? "landsat" : /galileo|gsat/.test(s) ? "galileo" : "other"; };
 
 function webglOK() {
@@ -123,6 +185,7 @@ async function init3D() {
   const { RenderPass } = await import("three/addons/postprocessing/RenderPass.js");
   const { UnrealBloomPass } = await import("three/addons/postprocessing/UnrealBloomPass.js");
   const { OutputPass } = await import("three/addons/postprocessing/OutputPass.js");
+  try { await document.fonts.load('600 30px "IBM Plex Sans"'); } catch { /* labels fall back to the system font */ }
   let SAT = null;
   try { SAT = await import("satellite.js"); } catch (e) { console.warn("satellite.js unavailable, orbits hidden", e); }
 
@@ -132,7 +195,7 @@ async function init3D() {
   renderer.setPixelRatio(DPR);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  const BG = new THREE.Color(0x060a13);
+  const BG = new THREE.Color(0x000000);
 
   /* ---------- globe scene ---------- */
   const gScene = new THREE.Scene(); gScene.background = BG;
@@ -211,9 +274,9 @@ async function init3D() {
   const marker = new THREE.Group();
   marker.position.copy(siteV.clone().multiplyScalar(1.002)); marker.lookAt(siteV.clone().multiplyScalar(2));
   const mkMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-  const dot = new THREE.Mesh(new THREE.CircleGeometry(0.006, 24), mkMat(0xaafff2, 1));
-  const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.017, 48), mkMat(0x5ee6d0, 0.9));
-  const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.016, 48), mkMat(0x5ee6d0, 0.6));
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(0.006, 24), mkMat(0xffffff, 1));
+  const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.017, 48), mkMat(0xf4f4f4, 0.9));
+  const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.016, 48), mkMat(0xf4f4f4, 0.6));
   marker.add(dot, ring1, ring2); gScene.add(marker);
 
   // orbits
@@ -263,13 +326,13 @@ async function init3D() {
   $("legend").innerHTML = present.map((g) => `<li><i style="--c:${GROUPS[g][1]}"></i>${GROUPS[g][0]} · ${sats.filter((s) => s.grp === g).length}</li>`).join("");
 
   /* ---------- park scene ---------- */
-  const pScene = new THREE.Scene(); pScene.background = BG; pScene.fog = new THREE.FogExp2(0x060a13, 0.0105);
+  const pScene = new THREE.Scene(); pScene.background = BG; pScene.fog = new THREE.FogExp2(0x000000, 0.0105);
   const pCam = new THREE.PerspectiveCamera(36, 1, 0.1, 600);
-  const hemi = new THREE.HemisphereLight(0xa9ccff, 0x10192b, 1.3); pScene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xdde1e6, 0x161616, 1.3); pScene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(-40, 60, 30); pScene.add(sun);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x0d1626, roughness: 0.95, metalness: 0 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x121212, roughness: 0.95, metalness: 0 }));
   ground.rotation.x = -Math.PI / 2; pScene.add(ground);
-  const grid = new THREE.GridHelper(600, 150, 0x24385c, 0x121c30); grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = 0.55; pScene.add(grid);
+  const grid = new THREE.GridHelper(600, 150, 0x393939, 0x1f1f1f); grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = 0.55; pScene.add(grid);
 
   const kW = 58 / Math.max(bbox.w, bbox.h * 1.9, 1e-6);
   const cx = (bbox.x0 + bbox.x1) / 2, cy = (bbox.y0 + bbox.y1) / 2;
@@ -284,9 +347,9 @@ async function init3D() {
       if (devices.some((d) => Math.hypot(d.w.x - x, d.w.z - z) < 2.6)) continue;
       list.push([x, z]);
     }
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0x2a5aa8, roughness: 0.25, metalness: 0.55, emissive: 0x0b2f6b, emissiveIntensity: 0.9 });
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x24509a, roughness: 0.3, metalness: 0.55, emissive: 0x001d6c, emissiveIntensity: 0.7 });
     const panels = new THREE.InstancedMesh(new THREE.BoxGeometry(pw, 0.07, pd), panelMat, list.length);
-    const legs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x2a3550, roughness: 0.6, metalness: 0.6 }), list.length);
+    const legs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x393939, roughness: 0.6, metalness: 0.6 }), list.length);
     const c = new THREE.Color();
     list.forEach(([x, z], i) => {
       tmp.position.set(x, 0.95, z); tmp.rotation.set(-0.42, 0, 0); tmp.updateMatrix(); panels.setMatrixAt(i, tmp.matrix);
@@ -299,9 +362,9 @@ async function init3D() {
   const haloTex = circleTex;
   const labelSprite = (text) => {
     const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d");
-    x.font = "600 30px Inter, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillStyle = "rgba(6,10,19,.72)"; const w = x.measureText(text).width + 28; x.beginPath(); x.roundRect(128 - w / 2, 10, w, 44, 22); x.fill();
-    x.fillStyle = "#e8eef8"; x.fillText(text, 128, 33);
+    x.font = '600 28px "IBM Plex Sans", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillStyle = "rgba(22,22,22,.86)"; const w = x.measureText(text).width + 24; x.fillRect(128 - w / 2, 12, w, 40);
+    x.fillStyle = "#f4f4f4"; x.fillText(text, 128, 33);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(5.2, 1.3, 1); return s;
   };
@@ -309,29 +372,29 @@ async function init3D() {
   devices.forEach((d) => {
     const g = new THREE.Group(); g.position.copy(d.w); pScene.add(g); d.g = g;
     const size = d.kind === "transformer" ? [3.2, 3, 2.6] : d.kind === "met" ? [0.5, 0.5, 0.5] : [1.5, 2.1, 1.1];
-    d.mat = new THREE.MeshStandardMaterial({ color: 0x0d1422, roughness: 0.5, metalness: 0.4, emissive: 0x34d399, emissiveIntensity: 0.6 });
+    d.mat = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.5, metalness: 0.4, emissive: 0x42be65, emissiveIntensity: 0.6 });
     if (d.kind === "met") {
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 6, 8), new THREE.MeshStandardMaterial({ color: 0x8090ac, roughness: 0.5, metalness: 0.7 })); mast.position.y = 3; g.add(mast);
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 6, 8), new THREE.MeshStandardMaterial({ color: 0x8d8d8d, roughness: 0.5, metalness: 0.7 })); mast.position.y = 3; g.add(mast);
       d.body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), d.mat); d.body.position.y = 6.1;
     } else { d.body = new THREE.Mesh(new THREE.BoxGeometry(...size), d.mat); d.body.position.y = size[1] / 2; }
     g.add(d.body);
     d.top = d.kind === "met" ? 6.6 : size[1];
-    d.beamMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    d.beamMat = new THREE.MeshBasicMaterial({ color: 0x42be65, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     d.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.5, 1, 20, 1, true), d.beamMat); g.add(d.beam);
-    d.haloMat = new THREE.SpriteMaterial({ map: haloTex, color: 0x34d399, transparent: true, opacity: 0.5, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    d.haloMat = new THREE.SpriteMaterial({ map: haloTex, color: 0x42be65, transparent: true, opacity: 0.5, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
     d.halo = new THREE.Sprite(d.haloMat); d.halo.position.y = d.top * 0.7; d.halo.scale.setScalar(6); g.add(d.halo);
-    d.ringMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    d.ringMat = new THREE.MeshBasicMaterial({ color: 0xa56eff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     d.ring = new THREE.Mesh(new THREE.TorusGeometry(d.kind === "transformer" ? 3.1 : 2.1, 0.07, 8, 64), d.ringMat); d.ring.rotation.x = Math.PI / 2; d.ring.position.y = 0.12; g.add(d.ring);
     d.ring2 = new THREE.Mesh(new THREE.TorusGeometry(d.kind === "transformer" ? 3.1 : 2.1, 0.035, 6, 64), d.ringMat.clone()); d.ring2.rotation.x = Math.PI / 2; d.ring2.position.y = 0.12; g.add(d.ring2);
     // dashed cage: untrusted readings are fenced off
     const cageGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(size[0] + 1.3, d.top + 1.2, size[2] + 1.3));
-    d.cage = new THREE.LineSegments(cageGeo, new THREE.LineDashedMaterial({ color: 0xc4b5fd, dashSize: 0.35, gapSize: 0.22, transparent: true, opacity: 0, depthWrite: false }));
+    d.cage = new THREE.LineSegments(cageGeo, new THREE.LineDashedMaterial({ color: 0xbe95ff, dashSize: 0.35, gapSize: 0.22, transparent: true, opacity: 0, depthWrite: false }));
     d.cage.computeLineDistances(); d.cage.position.y = (d.top + 1.2) / 2; g.add(d.cage);
     d.lab = labelSprite(d.id); d.lab.position.y = d.top + 2.1; g.add(d.lab);
-    d.cur = { c: new THREE.Color(0x34d399), risk: 0, trust: 0 };
+    d.cur = { c: new THREE.Color(0x42be65), risk: 0, trust: 0 };
     if (trOf && d !== trOf && d.kind === "inverter") {
       const pts = [d.w.clone().setY(0.05), new THREE.Vector3(d.w.x, 0.05, trOf.w.z), trOf.w.clone().setY(0.05)];
-      pScene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.28 })));
+      pScene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x8d8d8d, transparent: true, opacity: 0.35 })));
     }
   });
   const focusDev = devices.find((d) => d.id === focus.id) || devices[0];
@@ -340,7 +403,7 @@ async function init3D() {
   /* ---------- composer ---------- */
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(gScene, gCam); composer.addPass(renderPass);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.62, 0.75, 0.82); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.6, 0.86); composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   let Wd = 1, Hd = 1;
@@ -352,7 +415,12 @@ async function init3D() {
   window.addEventListener("resize", resize); resize();
 
   /* ---------- scroll ---------- */
-  const stage = $("stage"), caps = [...document.querySelectorAll(".cap")], hud = $("hud"), veil = $("veil"), nav = $("nav");
+  const stage = $("stage"), caps = [...document.querySelectorAll(".cap")], hud = $("hud"), veil = $("veil");
+  const rail = [...document.querySelectorAll("#rail button")].map((el) => ({ el, a: +el.dataset.a, b: +el.dataset.b, to: +el.dataset.to }));
+  rail.forEach((r) => r.el.addEventListener("click", () => {
+    const top = stage.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + r.to * (stage.offsetHeight - window.innerHeight), behavior: "smooth" });
+  }));
   let p = 0, pSmooth = 0, visible = true;
   function readScroll() {
     const r = stage.getBoundingClientRect(), total = r.height - window.innerHeight;
@@ -373,9 +441,9 @@ async function init3D() {
     const v = plain ? focus.naive_verdict[i] : focus.verdict[i], tr = plain ? 0 : focus.trust[i], r = plain ? focus.naive_risk[i] : focus.risk[i];
     const key = `${i}|${plain}`; if (key === hudKey) return; hudKey = key;
     $("hud-time").textContent = fmtT(T[i]);
-    const m = $("hud-mode"); m.textContent = plain ? "Plain dashboard" : "TrustSense"; m.className = `chip ${plain ? "mode-plain" : "mode-trust"}`;
-    const ve = $("hud-verdict"); ve.textContent = VERDICTS[v]; ve.className = `chip verdict v-${v}`;
-    const te = $("hud-trust"); te.textContent = plain ? "not checked" : TRUST[tr]; te.className = plain ? "chip" : `chip trust t-${tr}`;
+    const m = $("hud-mode"); m.textContent = plain ? "Plain dashboard" : "TrustSense"; m.className = `hud-mode ${plain ? "mode-plain" : "mode-trust"}`;
+    $("hud-verdict").innerHTML = verdictTag(v, "status-sm");
+    $("hud-trust").innerHTML = plain ? `<span class="status status-sm dim">not checked</span>` : trustTag(tr, "status-sm");
     $("hud-risk").style.width = `${clamp(r) * 100}%`; $("hud-risk").style.background = VERDICT_COLORS[v]; $("hud-risk-n").textContent = num(r, 2);
   }
 
@@ -386,8 +454,7 @@ async function init3D() {
     const nowMs = performance.now(), dt = Math.min(0.05, (nowMs - last) / 1000); last = nowMs; time += dt;
     pSmooth += (p - pSmooth) * Math.min(1, dt * 6);
     const P = pSmooth;
-    $("progress").style.width = `${P * 100}%`;
-    nav.classList.toggle("scrolled", P > 0.02);
+    for (const r of rail) { r.el.style.setProperty("--f", clamp((P - r.a) / (r.b - r.a)).toFixed(3)); const on = P >= r.a && P < r.b || (r.b === 1 && P >= 1); r.el.classList.toggle("is-on", on); if (on) r.el.setAttribute("aria-current", "step"); else r.el.removeAttribute("aria-current"); }
 
     // captions
     for (const c of caps) {
@@ -447,7 +514,7 @@ async function init3D() {
       marker.scale.setScalar(ms); marker.visible = mk > 0;
       ring2.scale.setScalar(1 + pulse * 2.4); ring2.material.opacity = 0.7 * (1 - pulse) * mk; ring1.material.opacity = 0.9 * mk; dot.material.opacity = mk;
       hud.style.opacity = 0; hud.style.visibility = "hidden";
-      renderPass.scene = gScene; renderPass.camera = gCam; bloom.strength = 0.55;
+      renderPass.scene = gScene; renderPass.camera = gCam; bloom.strength = 0.3;
     } else {
       /* park */
       labelHost.querySelectorAll(".sat-label").forEach((l) => { l.style.opacity = 0; });
@@ -478,13 +545,13 @@ async function init3D() {
         const hot = st.verdict >= 2 ? 0.25 * Math.sin(time * 5) : 0;
         d.mat.emissive.copy(d.cur.c); d.mat.emissiveIntensity = 0.42 + d.cur.risk * 1.5 + hot;
         const bh = 0.8 + d.cur.risk * 16; d.beam.scale.set(1, bh, 1); d.beam.position.y = d.top + bh / 2; d.beamMat.color.copy(d.cur.c); d.beamMat.opacity = 0.05 + d.cur.risk * 0.5;
-        d.haloMat.color.copy(d.cur.c); d.haloMat.opacity = 0.12 + d.cur.risk * 0.5; d.halo.scale.setScalar(4 + d.cur.risk * 8);
+        d.haloMat.color.copy(d.cur.c); d.haloMat.opacity = 0.05 + d.cur.risk * 0.32; d.halo.scale.setScalar(4 + d.cur.risk * 8);
         const tr = clamp(d.cur.trust / 2), ph = (time * 0.6) % 1;
         d.ringMat.opacity = tr * 0.95; d.ring.rotation.z = time * 0.4;
         d.ring2.material.opacity = tr * (1 - ph) * 0.9; d.ring2.scale.setScalar(1 + ph * 0.9);
         d.cage.material.opacity = tr * 0.9; d.cage.rotation.y = time * 0.25;
       });
-      renderPass.scene = pScene; renderPass.camera = pCam; bloom.strength = 0.5;
+      renderPass.scene = pScene; renderPass.camera = pCam; bloom.strength = 0.26;
     }
     composer.render();
   }
@@ -492,6 +559,7 @@ async function init3D() {
 }
 
 /* ------------------------------------------------------------------ boot */
+hydrateIcons();
 renderStory();
 renderSections();
 const wantsStatic = new URLSearchParams(location.search).has("static");
