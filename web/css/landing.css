@@ -14,10 +14,10 @@ h3 { font-size: 20px; line-height: 28px; font-weight: 400; }
 
 /* 3D stage */
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; background: #000; }
-#veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: #000; }
+#veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: #000; will-change: opacity; }
 #labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .sat-label { position: absolute; left: 0; top: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .32px; color: var(--c, #fff); white-space: nowrap;
-  padding-left: 14px; will-change: transform, opacity; transition: opacity var(--moderate-02) var(--ease); }
+  padding-left: 14px; will-change: transform, opacity; }
 .sat-label::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 1px; background: currentColor; }
 
 /* UI shell header */
@@ -34,8 +34,9 @@ h3 { font-size: 20px; line-height: 28px; font-weight: 400; }
 
 #stage { position: relative; height: 760vh; z-index: 2; }
 .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-/* one plain scrim keeps copy legible over the scene */
-.sticky::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+/* One plain scrim keeps copy legible over the scene. It is fixed like the canvas and sits on its own compositor layer,
+   so it is painted once and never repainted or re-positioned while the page scrolls. */
+#scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; will-change: transform; transform: translateZ(0);
   background: linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.55) 34%, rgba(0,0,0,0) 62%), linear-gradient(0deg, rgba(0,0,0,.7) 0, rgba(0,0,0,0) 22%); }
 .cap { position: absolute; left: var(--edge); opacity: 0; visibility: hidden; will-change: opacity, transform; max-width: 560px; }
 .cap > * + * { margin-top: var(--sp-05); }
@@ -49,7 +50,7 @@ h3 { font-size: 20px; line-height: 28px; font-weight: 400; }
 .legend li { display: inline-flex; align-items: center; gap: var(--sp-03); font-size: 12px; letter-spacing: .32px; color: var(--text-secondary); }
 .legend i { width: 16px; height: 2px; background: var(--c); }
 
-.hud { position: absolute; right: var(--edge); bottom: 104px; width: 336px; padding: var(--sp-03) var(--sp-05); background: var(--layer-01); opacity: 0; visibility: hidden; }
+.hud { position: absolute; right: var(--edge); bottom: 104px; width: 336px; padding: var(--sp-03) var(--sp-05); background: var(--layer-01); opacity: 0; visibility: hidden; will-change: opacity; }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-05); min-height: 36px; }
 .hud-row + .hud-row { border-top: 1px solid var(--border-subtle-00); }
 .hud-state { display: inline-flex; gap: var(--sp-04); }
@@ -62,11 +63,12 @@ h3 { font-size: 20px; line-height: 28px; font-weight: 400; }
 .rail { position: absolute; left: var(--edge); right: var(--edge); bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; gap: var(--sp-02); align-items: start; }
 .rail button { border: 0; background: transparent; padding: 0 0 var(--sp-06); text-align: left; color: var(--text-helper); font-size: 12px; line-height: 16px; letter-spacing: .32px;
   transition: color var(--fast-02) var(--ease); }
-.rail button i { display: block; height: 2px; margin-bottom: var(--sp-04); background: linear-gradient(90deg, var(--text-primary) calc(var(--f, 0) * 100%), var(--border-subtle-01) 0); }
+.rail button i { display: block; height: 2px; margin-bottom: var(--sp-04); background: var(--border-subtle-01); overflow: hidden; }
+.rail button u { display: block; height: 100%; background: var(--text-primary); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
 .rail button b { font-family: var(--mono); font-weight: 400; margin-right: var(--sp-02); }
 .rail button span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail button:hover, .rail button.is-on { color: var(--text-primary); }
-.rail button:hover i { background: linear-gradient(90deg, var(--text-primary) calc(var(--f, 0) * 100%), var(--border-strong-01) 0); }
+.rail button:hover i { background: var(--border-strong-01); }
 .rail-skip { padding: 13px 0 0 var(--sp-06); font-size: 12px; letter-spacing: .32px; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--sp-02); }
 
 /* Sections on the 16-column grid */
@@ -186,7 +188,7 @@ tr:not(.is-us) .meter > i { background: #8d8d8d; }
 .foot-r { grid-column: 6 / -1; }
 
 /* Static fallback: no WebGL or reduced motion. */
-html.no-3d #gl, html.no-3d #veil, html.no-3d #labels, html.no-3d .rail, html.no-3d .hud, html.no-3d .sticky::before { display: none; }
+html.no-3d #gl, html.no-3d #veil, html.no-3d #scrim, html.no-3d #labels, html.no-3d .rail, html.no-3d .hud { display: none; }
 html.no-3d #stage { height: auto; padding: 144px 0 var(--sp-12); }
 html.no-3d .sticky { position: static; height: auto; overflow: visible; display: grid; gap: var(--sp-12); padding: 0 var(--edge); }
 html.no-3d .cap { position: static; opacity: 1 !important; visibility: visible !important; transform: none !important; translate: none; }
@@ -218,7 +220,7 @@ html.no-3d .cap:not(.cap-hero) { padding-top: var(--sp-06); border-top: 1px soli
   .figs { gap: var(--sp-06); }
   .cap { right: 16px; max-width: none; }
   .cap-side, .cap-park { top: 72px; translate: none; }
-  .sticky::before { background: linear-gradient(180deg, rgba(0,0,0,.82) 0, rgba(0,0,0,.6) 48%, rgba(0,0,0,0) 72%); }
+  #scrim { background: linear-gradient(180deg, rgba(0,0,0,.82) 0, rgba(0,0,0,.6) 48%, rgba(0,0,0,0) 72%); }
   .hud { left: 16px; right: 16px; width: auto; }
   .badges { display: none; }
   .space-list li { grid-template-columns: 1fr; gap: var(--sp-02); }

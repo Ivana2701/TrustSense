@@ -23,6 +23,7 @@
 <a class="skip" href="#problem">Skip the 3D intro</a>
 
 <canvas id="gl" aria-hidden="true"></canvas>
+<div id="scrim" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
 <div id="labels" aria-hidden="true"></div>
 
@@ -96,12 +97,12 @@
 
       <!-- Chapter rail: shows where you are in the intro and lets you jump. -->
       <nav class="rail" id="rail" aria-label="Intro chapters">
-        <button type="button" data-a="0" data-b="0.115" data-to="0"><i></i><span><b>01</b> Start</span></button>
-        <button type="button" data-a="0.115" data-b="0.28" data-to="0.15"><i></i><span><b>02</b> Witnesses in orbit</span></button>
-        <button type="button" data-a="0.28" data-b="0.5" data-to="0.33"><i></i><span><b>03</b> The site</span></button>
-        <button type="button" data-a="0.5" data-b="0.665" data-to="0.56"><i></i><span><b>04</b> A real fault</span></button>
-        <button type="button" data-a="0.665" data-b="0.805" data-to="0.7"><i></i><span><b>05</b> The swap</span></button>
-        <button type="button" data-a="0.805" data-b="1" data-to="0.86"><i></i><span><b>06</b> Caught</span></button>
+        <button type="button" data-a="0" data-b="0.115" data-to="0"><i><u></u></i><span><b>01</b> Start</span></button>
+        <button type="button" data-a="0.115" data-b="0.28" data-to="0.15"><i><u></u></i><span><b>02</b> Witnesses in orbit</span></button>
+        <button type="button" data-a="0.28" data-b="0.5" data-to="0.33"><i><u></u></i><span><b>03</b> The site</span></button>
+        <button type="button" data-a="0.5" data-b="0.665" data-to="0.56"><i><u></u></i><span><b>04</b> A real fault</span></button>
+        <button type="button" data-a="0.665" data-b="0.805" data-to="0.7"><i><u></u></i><span><b>05</b> The swap</span></button>
+        <button type="button" data-a="0.805" data-b="1" data-to="0.86"><i><u></u></i><span><b>06</b> Caught</span></button>
         <a class="rail-skip" href="#problem">Skip intro <i data-icon="arrow-down" data-size="14"></i></a>
       </nav>
     </div>
