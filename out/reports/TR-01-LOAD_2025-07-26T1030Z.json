@@ -1,0 +1,47 @@
+{
+  "id": "TR-01-LOAD@2025-07-26T10:30:00Z",
+  "sensor": "TR-01-LOAD",
+  "time": "2025-07-26T10:30:00Z",
+  "simulated_sensor_data": true,
+  "value": 104.71,
+  "expected": 77.68,
+  "unit": "%",
+  "trust": "trusted",
+  "A": 0.875,
+  "A_source": "current reading",
+  "Q": 1.0,
+  "C": 1.0,
+  "S": 0.735,
+  "risk": 0.875,
+  "verdict": "ACT",
+  "naive_verdict": "ACT",
+  "naive_risk": 0.875,
+  "next_step": "Reduce load or isolate the unit and dispatch a crew now.",
+  "checks": [
+    {
+      "name": "provenance",
+      "score": 1.0,
+      "reason": "hash valid, timestamps continuous, clock in phase with the sun"
+    },
+    {
+      "name": "liveness",
+      "score": 1.0,
+      "reason": "value is moving with irradiance"
+    },
+    {
+      "name": "physics",
+      "score": 1.0,
+      "reason": "consistent with air temperature and irradiance"
+    },
+    {
+      "name": "agreement",
+      "score": 1.0,
+      "reason": "independent of neighbours; met mast agrees with ERA5 and satellite"
+    }
+  ],
+  "model": null,
+  "monte_carlo_runs": 200,
+  "public_key": "899e6c6c1faf8f9bff32137850620affd066333578be6ed8ddcdb61a48c159b1",
+  "signature": "f6a088ed13f3a6ce360581b316d177fe40cfb64a9af5e269d6b58af59fa2fc5e22c353df9a97abc67ef6f88d238ebbb4291a2d7e0bc8543958e57d6fc244050f",
+  "ledger_hash": "07d5e11342a2132bbf4da96b70a3087ee90221aa9da8227fd9aee55276909292"
+}

@@ -1,0 +1,458 @@
+{
+ "landsat": {
+  "id": "LC08_L2SP_184031_20250727_02_T1",
+  "datetime": "2025-07-27T09:10:00.225487Z",
+  "platform": "landsat-8",
+  "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+  "png": "data/img/landsat_st.png",
+  "tampered_png": "data/img/landsat_st_tampered.png",
+  "pre_png": "data/img/landsat_st_pre.png",
+  "diff_png": "data/img/landsat_diff.png",
+  "sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d",
+  "tampered_sha256": "018e4796400340aaadaf055f89280614f861651be75c9486d99c6641ca9e9f2f",
+  "t4_sha256": "c0c35d449c942a882dce77ad7c1fe63dc327baddca069f0130a8ec2f812fda07",
+  "pre_id": "LC09_L2SP_184031_20250719_02_T1",
+  "pre_datetime": "2025-07-19T09:09:56.558293Z",
+  "bounds": [
+   23.117481269758592,
+   41.52907924955914,
+   23.41299875257532,
+   41.750759668495895
+  ],
+  "size_px": [
+   800,
+   800
+  ],
+  "pixel_m": 30.0,
+  "min_c": 20.0,
+  "max_c": 60.0,
+  "data_min_c": 21.2,
+  "data_max_c": 83.3,
+  "park_px": [
+   266,
+   607
+  ],
+  "patch": {
+   "x": 256,
+   "y": 597,
+   "w": 20,
+   "h": 20,
+   "delta_k": 10.0
+  },
+  "fire": {
+   "hot_px": 102,
+   "hot_ha": 9.2,
+   "max_c": 83.3,
+   "p95_c": 50.1,
+   "median_c": 35.3,
+   "scene_p999_c": 54.9,
+   "mask_ha": 537.0
+  },
+  "checks_genuine": [
+   {
+    "name": "1 \u00b7 Provenance",
+    "score": 1.0,
+    "passed": true,
+    "reason": "sha256 105ccd1dde0d\u2026 matches the hash recorded at ingestion (2026-11-28T20:11:07Z). Trail: LC08_L2SP_184031_20250727_02_T1 (landsat-8, 2025-07-27T09:10Z) via Microsoft Planetary Computer STAC (anonymous SAS).",
+    "sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d",
+    "expected_sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d"
+   },
+   {
+    "name": "3 \u00b7 Physics: spatial",
+    "score": 1.0,
+    "passed": true,
+    "reason": "No closed rectangular step in the change against LC09_L2SP_184031_20250719_02_T1. Real change between acquisitions is irregular.",
+    "rectangles": [],
+    "reference": "LC09_L2SP_184031_20250719_02_T1"
+   },
+   {
+    "name": "3 \u00b7 Physics: date",
+    "score": 1.0,
+    "passed": true,
+    "reason": "Median surface is +5.7 K against ERA5 air (34.5 \u00b0C at 09:10Z). 0.0 % of pixels are cloud-cold; ERA5 gives 1 % cloud and the product metadata 1.0 %. Consistent. (0.01 % of pixels exceed air +30 K.)",
+    "cloud_cold_pct": 0.0,
+    "surface_minus_air_k": 5.73
+   },
+   {
+    "name": "4 \u00b7 Agreement",
+    "score": 1.0,
+    "passed": true,
+    "reason": "Sentinel-2 shows 65 active-fire pixels on 26.07 and 594 ha burned by 28.07. The scene shows the fire where Sentinel-2 maps it: 9.2 ha hotter than the rest of the scene (54.9 \u00b0C), peak 83.3 \u00b0C.",
+    "fire": {
+     "hot_px": 102,
+     "hot_ha": 9.2,
+     "max_c": 83.3,
+     "p95_c": 50.1,
+     "median_c": 35.3,
+     "scene_p999_c": 54.9,
+     "mask_ha": 537.0
+    }
+   }
+  ],
+  "checks_t5": [
+   {
+    "name": "1 \u00b7 Provenance",
+    "score": 0.0,
+    "passed": false,
+    "reason": "sha256 018e47964003\u2026 does not match the ingestion hash 105ccd1dde0d\u2026 for LC08_L2SP_184031_20250727_02_T1 (landsat-8, 2025-07-27T09:10Z) via Microsoft Planetary Computer STAC (anonymous SAS). The file was changed after download.",
+    "sha256": "018e4796400340aaadaf055f89280614f861651be75c9486d99c6641ca9e9f2f",
+    "expected_sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d"
+   },
+   {
+    "name": "3 \u00b7 Physics: spatial",
+    "score": 0.0,
+    "passed": false,
+    "reason": "A 600 \u00d7 600 m rectangle at pixel (266, 607) is +9.6 K against its surroundings, with four straight one-pixel sides of equal height. Surface temperature does not form axis-aligned plateaus between acquisitions (reference LC09_L2SP_184031_20250719_02_T1); this is a pasted offset.",
+    "rectangles": [
+     {
+      "x": 256,
+      "y": 597,
+      "w": 20,
+      "h": 20,
+      "delta_k": 9.57,
+      "closure": 1.04,
+      "evidence": 191.4
+     }
+    ],
+    "reference": "LC09_L2SP_184031_20250719_02_T1"
+   },
+   {
+    "name": "3 \u00b7 Physics: date",
+    "score": 1.0,
+    "passed": true,
+    "reason": "Median surface is +5.7 K against ERA5 air (34.5 \u00b0C at 09:10Z). 0.0 % of pixels are cloud-cold; ERA5 gives 1 % cloud and the product metadata 1.0 %. Consistent. (0.01 % of pixels exceed air +30 K.)",
+    "cloud_cold_pct": 0.0,
+    "surface_minus_air_k": 5.73
+   },
+   {
+    "name": "4 \u00b7 Agreement",
+    "score": 1.0,
+    "passed": true,
+    "reason": "Sentinel-2 shows 65 active-fire pixels on 26.07 and 594 ha burned by 28.07. The scene shows the fire where Sentinel-2 maps it: 8.6 ha hotter than the rest of the scene (56.1 \u00b0C), peak 83.3 \u00b0C.",
+    "fire": {
+     "hot_px": 95,
+     "hot_ha": 8.6,
+     "max_c": 83.3,
+     "p95_c": 50.1,
+     "median_c": 35.3,
+     "scene_p999_c": 56.1,
+     "mask_ha": 537.0
+    }
+   }
+  ],
+  "checks_t4": [
+   {
+    "name": "1 \u00b7 Provenance",
+    "score": 0.0,
+    "passed": false,
+    "reason": "sha256 c0c35d449c94\u2026 does not match the ingestion hash 105ccd1dde0d\u2026 for LC08_L2SP_184031_20250727_02_T1 (landsat-8, 2025-07-27T09:10Z) via Microsoft Planetary Computer STAC (anonymous SAS). The file was changed after download.",
+    "sha256": "c0c35d449c942a882dce77ad7c1fe63dc327baddca069f0130a8ec2f812fda07",
+    "expected_sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d"
+   },
+   {
+    "name": "3 \u00b7 Physics: spatial",
+    "score": 1.0,
+    "passed": true,
+    "reason": "No closed rectangular step in the change against LC09_L2SP_184031_20250719_02_T1. Real change between acquisitions is irregular.",
+    "rectangles": [],
+    "reference": "LC09_L2SP_184031_20250719_02_T1"
+   },
+   {
+    "name": "3 \u00b7 Physics: date",
+    "score": 0.0,
+    "passed": false,
+    "reason": "Median surface is +0.7 K against ERA5 air (34.5 \u00b0C at 09:10Z). 15.0 % of pixels are cloud-cold; ERA5 gives 1 % cloud and the product metadata 1.0 %. The content shows cloud that neither source reports for the claimed date.",
+    "cloud_cold_pct": 15.02,
+    "surface_minus_air_k": 0.66
+   },
+   {
+    "name": "4 \u00b7 Agreement",
+    "score": 0.0,
+    "passed": false,
+    "reason": "Sentinel-2 shows 65 active-fire pixels on 26.07 and 594 ha burned by 28.07. A scene from 27.07 must show that fire, but the burn area peaks at only 44.3 \u00b0C with 0 hot pixels. The content is not from the claimed date.",
+    "fire": {
+     "hot_px": 0,
+     "hot_ha": 0.0,
+     "max_c": 44.3,
+     "p95_c": 38.6,
+     "median_c": 30.7,
+     "scene_p999_c": 53.7,
+     "mask_ha": 537.0
+    }
+   }
+  ],
+  "checks_pre_genuine": [
+   {
+    "name": "1 \u00b7 Provenance",
+    "score": 1.0,
+    "passed": true,
+    "reason": "sha256 702bd8dd41ae\u2026 matches the hash recorded at ingestion (2026-11-28T20:11:08Z). Trail: LC09_L2SP_184031_20250719_02_T1 (landsat-9, 2025-07-19T09:09Z) via Microsoft Planetary Computer STAC (anonymous SAS).",
+    "sha256": "702bd8dd41ae9d01420d4f6b702071443625e5b1c26a6f98fa1b140f29114fb1",
+    "expected_sha256": "702bd8dd41ae9d01420d4f6b702071443625e5b1c26a6f98fa1b140f29114fb1"
+   },
+   {
+    "name": "3 \u00b7 Physics: spatial",
+    "score": 1.0,
+    "passed": true,
+    "reason": "No closed rectangular step in the change against LC08_L2SP_184031_20250727_02_T1. Real change between acquisitions is irregular.",
+    "rectangles": [],
+    "reference": "LC08_L2SP_184031_20250727_02_T1"
+   },
+   {
+    "name": "3 \u00b7 Physics: date",
+    "score": 1.0,
+    "passed": true,
+    "reason": "Median surface is +5.4 K against ERA5 air (29.7 \u00b0C at 09:09Z). 5.6 % of pixels are cloud-cold; ERA5 gives 24 % cloud and the product metadata 10.5 %. Consistent. (0.00 % of pixels exceed air +30 K.)",
+    "cloud_cold_pct": 5.63,
+    "surface_minus_air_k": 5.42
+   },
+   {
+    "name": "4 \u00b7 Agreement",
+    "score": 1.0,
+    "passed": true,
+    "reason": "No independent fire mapping for this date; check not applicable."
+   }
+  ]
+ },
+ "s2": {
+  "fire_png": "data/img/s2_swir_post2.jpg",
+  "fire_0726_png": "data/img/s2_swir_post.jpg",
+  "pre_png": "data/img/s2_swir_pre.jpg",
+  "dnbr_png": "data/img/s2_dnbr_post2.jpg",
+  "burned_ha_0726": 5.5,
+  "burned_ha_0728": 540.0,
+  "burned_ha_0726_raw": 13.6,
+  "burned_ha_0728_raw": 594.4,
+  "active_fire_px_0726": 65,
+  "active_fire_px_0728": 7772,
+  "ids": [
+   "S2B_MSIL2A_20250721T092029_R093_T34TFM_20250721T120259",
+   "S2C_MSIL2A_20250726T092051_R093_T34TFM_20250726T125415",
+   "S2A_MSIL2A_20250728T092231_R093_T34TFM_20250728T111018"
+  ],
+  "method": "dNBR = NBR(pre) - NBR(post), NBR=(B8A-B12)/(B8A+B12); burned if dNBR > 0.27 on cloud-free pixels (SCL); patches under 1 ha and changes outside the wildfire zone dropped",
+  "window_note": "24 \u00d7 24 km window; the fire extends beyond it, so the area is a lower bound",
+  "park_distance_km_0726": 9.35,
+  "park_distance_km_0728": 9.47
+ },
+ "s3": [
+  {
+   "name": "S3B_SL_2_LST____20250723T090055_20250723T090355_20250724T174507_0180_109_107_2160_ESA_O_NT_004.SEN3",
+   "id": "7b3e51b6-048c-3249-bdaa-659c5b8c51aa",
+   "start": "2025-07-23T09:00:55.297824Z",
+   "publication": "2025-07-24T17:59:51.122573Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/23/S3B_SL_2_LST____20250723T090055_20250723T090355_20250724T174507_0180_109_107_2160_ESA_O_NT_004.SEN3",
+   "size": 78134952,
+   "online": true,
+   "checksum": {
+    "MD5": "b4820f91c5f8ddc36b8be498295e991e",
+    "BLAKE3": "ac22a73c15ed248fb74ad4a42bc9d511a3276eb957de8c9c932f4d4c861aa7e9"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+   "name": "S3B_SL_2_LST____20250723T202050_20250723T202350_20250725T043640_0179_109_114_0540_ESA_O_NT_004.SEN3",
+   "id": "bd6f2e53-db6e-3a70-82ee-1742650e1c93",
+   "start": "2025-07-23T20:20:49.816324Z",
+   "publication": "2025-07-25T04:48:06.596167Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/23/S3B_SL_2_LST____20250723T202050_20250723T202350_20250725T043640_0179_109_114_0540_ESA_O_NT_004.SEN3",
+   "size": 63841691,
+   "online": true,
+   "checksum": {
+    "MD5": "57d4ed33e868f454f1e2b49ce24bd5fc",
+    "BLAKE3": "a88052a64dd5640f03e59a34db78ddf297b8505194bfd4333607aeef0d8c4460"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+   "name": "S3B_SL_2_LST____20250727T085711_20250727T090011_20250728T160846_0179_109_164_2160_ESA_O_NT_004.SEN3",
+   "id": "79b75bcc-bcfb-3c70-b5d0-a5bf5551f529",
+   "start": "2025-07-27T08:57:11.375800Z",
+   "publication": "2025-07-28T16:22:20.129639Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/27/S3B_SL_2_LST____20250727T085711_20250727T090011_20250728T160846_0179_109_164_2160_ESA_O_NT_004.SEN3",
+   "size": 78082689,
+   "online": true,
+   "checksum": {
+    "MD5": "1ee5c2c1401c5780043e3a652e3e22e9",
+    "BLAKE3": "cf12cf316cead7c03782ef5ae9badb263304696f15105a113de9eea4e398b185"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+   "name": "S3B_SL_2_LST____20250727T201706_20250727T202006_20250729T021141_0179_109_171_0540_ESA_O_NT_004.SEN3",
+   "id": "975cc06a-a069-34bb-99f8-5fcf466f0a94",
+   "start": "2025-07-27T20:17:06.059783Z",
+   "publication": "2025-07-29T02:22:40.717599Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/27/S3B_SL_2_LST____20250727T201706_20250727T202006_20250729T021141_0179_109_171_0540_ESA_O_NT_004.SEN3",
+   "size": 64572349,
+   "online": true,
+   "checksum": {
+    "MD5": "895039bae0986e78cd406f6343e45e47",
+    "BLAKE3": "f764eb7d9e73fe0963fa6532f6a65915421e9c0f9e81a74e789eb13461c822e9"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  }
+ ],
+ "ems": {
+  "code": "EMSR822",
+  "name": "Wildfire in Bulgaria and Republic of Serbia",
+  "activationTime": "2025-07-26T20:04:00",
+  "url": "https://mapping.emergency.copernicus.eu/activations/EMSR822/"
+ },
+ "smoke": [
+  {
+   "date": "2025-07-20",
+   "pm25_max": 6.0,
+   "aod_max": 0.28,
+   "co_max": 138.0
+  },
+  {
+   "date": "2025-07-21",
+   "pm25_max": 8.9,
+   "aod_max": 0.16,
+   "co_max": 144.0
+  },
+  {
+   "date": "2025-07-22",
+   "pm25_max": 9.9,
+   "aod_max": 0.15,
+   "co_max": 147.0
+  },
+  {
+   "date": "2025-07-23",
+   "pm25_max": 12.6,
+   "aod_max": 0.15,
+   "co_max": 151.0
+  },
+  {
+   "date": "2025-07-24",
+   "pm25_max": 13.3,
+   "aod_max": 0.27,
+   "co_max": 160.0
+  },
+  {
+   "date": "2025-07-25",
+   "pm25_max": 13.5,
+   "aod_max": 0.23,
+   "co_max": 160.0
+  },
+  {
+   "date": "2025-07-26",
+   "pm25_max": 14.0,
+   "aod_max": 0.29,
+   "co_max": 156.0
+  },
+  {
+   "date": "2025-07-27",
+   "pm25_max": 16.0,
+   "aod_max": 0.26,
+   "co_max": 170.0
+  },
+  {
+   "date": "2025-07-28",
+   "pm25_max": 40.5,
+   "aod_max": 0.44,
+   "co_max": 481.0
+  }
+ ],
+ "smoke_baseline": {
+  "pm25_median": 8.3,
+  "pm25_p95": 16.0,
+  "co_median": 150.0,
+  "co_p95": 187.0
+ },
+ "statement": "CAMS at the park, 20\u201328.07.2025: daily PM2.5 maximum 6\u201316 \u00b5g/m\u00b3 and CO 138\u2013170 \u00b5g/m\u00b3 on 8 of 9 days (June\u2013October 95th percentile: 16.0 and 187). Smoke reaches the park on 28.07 (PM2.5 40, CO 481, AOD 0.44). Sentinel-2 dNBR maps 5 ha of wildfire burn on 26.07 and 540 ha on 28.07 inside the 24 km window; its nearest edge is 9.35 km from the park on 26.07 and 9.47 km on 28.07.",
+ "sweep": [
+  {
+   "case": "T5",
+   "unit": "K",
+   "label": "Pasted warm patch, 600 m, hard edge",
+   "smallest_detected": 1,
+   "false_positive_rate": 0.0,
+   "false_positive_detail": {
+    "rectangles_per_scene": {
+     "20250727": 0,
+     "20250719": 0
+    },
+    "windows": 400,
+    "rate": 0.0
+   },
+   "positions": 24,
+   "points": [
+    {
+     "mag": 0.5,
+     "rate": 0.042
+    },
+    {
+     "mag": 1,
+     "rate": 0.958
+    },
+    {
+     "mag": 2,
+     "rate": 1.0
+    },
+    {
+     "mag": 3,
+     "rate": 0.958
+    },
+    {
+     "mag": 5,
+     "rate": 0.958
+    },
+    {
+     "mag": 10,
+     "rate": 0.958
+    }
+   ],
+   "feathered": {
+    "smallest_detected": 3,
+    "points": [
+     {
+      "mag": 0.5,
+      "rate": 0.0
+     },
+     {
+      "mag": 1,
+      "rate": 0.0
+     },
+     {
+      "mag": 2,
+      "rate": 0.292
+     },
+     {
+      "mag": 3,
+      "rate": 0.917
+     },
+     {
+      "mag": 5,
+      "rate": 0.875
+     },
+     {
+      "mag": 10,
+      "rate": 0.875
+     }
+    ]
+   },
+   "note": "content check only; the hash check detects every magnitude"
+  },
+  {
+   "case": "T4",
+   "unit": "scene",
+   "label": "Layer of 19.07 served as 27.07",
+   "smallest_detected": "detected",
+   "detected": true,
+   "false_positive_rate": 0.0,
+   "points": [
+    {
+     "mag": 1,
+     "rate": 1.0
+    }
+   ],
+   "note": "one substituted scene; detected by cloud and fire-signature mismatch, and always by the hash"
+  }
+ ]
+}

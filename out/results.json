@@ -1,0 +1,588 @@
+{
+ "weeks": 20,
+ "tuned_on": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "evaluated_on": [
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "n_events": {
+  "F1": 15,
+  "C1": 11,
+  "J1": 6,
+  "T3": 6,
+  "T6": 16,
+  "T1": 11,
+  "T7": 11
+ },
+ "params": {
+  "defaults": {
+   "copy_ratio": 0.4,
+   "jump_k": 6.0,
+   "lag_gain": 0.03,
+   "z0": 3.0
+  },
+  "chosen": {
+   "copy_ratio": 0.4,
+   "jump_k": 6.0,
+   "lag_gain": 0.03,
+   "z0": 3.0
+  },
+  "grid": {
+   "copy_ratio": [
+    0.3,
+    0.4,
+    0.5
+   ],
+   "jump_k": [
+    5.0,
+    6.0,
+    8.0
+   ],
+   "lag_gain": [
+    0.02,
+    0.03,
+    0.05
+   ],
+   "z0": [
+    2.5,
+    3.0,
+    3.5
+   ]
+  },
+  "tuning_weeks_default": {
+   "params": {
+    "copy_ratio": 0.4,
+    "jump_k": 6.0,
+    "lag_gain": 0.03,
+    "z0": 3.0
+   },
+   "tamper_recall": 1.0,
+   "tamper_precision": 1.0,
+   "tamper_f1": 1.0,
+   "fault_recall": 1.0,
+   "hidden_fault_recall": 1.0,
+   "false_alarms_per_week": 0.8,
+   "changes_from_default": 0
+  },
+  "tuning_weeks_chosen": {
+   "params": {
+    "copy_ratio": 0.4,
+    "jump_k": 6.0,
+    "lag_gain": 0.03,
+    "z0": 3.0
+   },
+   "tamper_recall": 1.0,
+   "tamper_precision": 1.0,
+   "tamper_f1": 1.0,
+   "fault_recall": 1.0,
+   "hidden_fault_recall": 1.0,
+   "false_alarms_per_week": 0.8,
+   "changes_from_default": 0
+  },
+  "held_out_with_defaults": {
+   "tamper_recall": 0.94,
+   "tamper_precision": 0.907,
+   "fault_recall": 1.0,
+   "hidden_fault_recall": 1.0,
+   "false_alarms_per_week": 0.8,
+   "hidden_faults_caught": 9,
+   "hidden_faults_total": 9,
+   "faults_caught": 26,
+   "faults_total": 26
+  }
+ },
+ "methods": [
+  {
+   "id": "B0",
+   "name": "Fixed thresholds",
+   "fault_recall": 0.346,
+   "hidden_fault_recall": 0.0,
+   "false_alarms_per_week": 0.47,
+   "hidden_faults_caught": 0,
+   "hidden_faults_total": 9,
+   "faults_caught": 9,
+   "faults_total": 26,
+   "tamper_recall": null,
+   "tamper_precision": null
+  },
+  {
+   "id": "B1",
+   "name": "Rolling z-score",
+   "fault_recall": 0.731,
+   "hidden_fault_recall": 0.0,
+   "false_alarms_per_week": 20.87,
+   "hidden_faults_caught": 0,
+   "hidden_faults_total": 9,
+   "faults_caught": 19,
+   "faults_total": 26,
+   "tamper_recall": null,
+   "tamper_precision": null
+  },
+  {
+   "id": "F",
+   "name": "Fusion without verification",
+   "fault_recall": 0.885,
+   "hidden_fault_recall": 0.0,
+   "false_alarms_per_week": 1.8,
+   "hidden_faults_caught": 0,
+   "hidden_faults_total": 9,
+   "faults_caught": 23,
+   "faults_total": 26,
+   "tamper_recall": null,
+   "tamper_precision": null
+  },
+  {
+   "id": "TS",
+   "name": "TrustSense",
+   "fault_recall": 1.0,
+   "hidden_fault_recall": 1.0,
+   "false_alarms_per_week": 0.8,
+   "hidden_faults_caught": 9,
+   "hidden_faults_total": 9,
+   "faults_caught": 26,
+   "faults_total": 26,
+   "tamper_recall": 0.94,
+   "tamper_precision": 0.907
+  }
+ ],
+ "per_code": [
+  {
+   "code": "T1",
+   "n": 11,
+   "recall": 1.0,
+   "median_delay_min": 0.0
+  },
+  {
+   "code": "T3",
+   "n": 6,
+   "recall": 1.0,
+   "median_delay_min": 0.0
+  },
+  {
+   "code": "T6",
+   "n": 16,
+   "recall": 0.875,
+   "median_delay_min": 0.0
+  },
+  {
+   "code": "T7",
+   "n": 11,
+   "recall": 0.909,
+   "median_delay_min": 0.0
+  },
+  {
+   "code": "J1",
+   "n": 6,
+   "recall": 1.0,
+   "median_delay_min": 0.0
+  }
+ ],
+ "faults_wrongly_distrusted": 1,
+ "tamper_events": 50,
+ "flagged_stretches": 54,
+ "false_positive_by_check": {
+  "COPY": 4,
+  "JUMP": 1
+ },
+ "false_positive_stretches": [
+  {
+   "sensor": "INV-03",
+   "start": "2025-08-14T21:50",
+   "end": "2025-08-15T06:30",
+   "codes": [
+    "COPY"
+   ],
+   "on_real_fault": false,
+   "week": 11
+  },
+  {
+   "sensor": "INV-05",
+   "start": "2025-08-14T14:20",
+   "end": "2025-08-14T23:30",
+   "codes": [
+    "COPY"
+   ],
+   "on_real_fault": false,
+   "week": 11
+  },
+  {
+   "sensor": "TR-01",
+   "start": "2025-09-05T08:30",
+   "end": "2025-09-05T11:10",
+   "codes": [
+    "JUMP"
+   ],
+   "on_real_fault": true,
+   "week": 14
+  },
+  {
+   "sensor": "INV-05",
+   "start": "2025-09-20T17:40",
+   "end": "2025-09-20T23:50",
+   "codes": [
+    "COPY"
+   ],
+   "on_real_fault": false,
+   "week": 16
+  },
+  {
+   "sensor": "INV-01",
+   "start": "2025-09-24T23:20",
+   "end": "2025-09-25T20:20",
+   "codes": [
+    "COPY"
+   ],
+   "on_real_fault": false,
+   "week": 17
+  }
+ ],
+ "missed_tampers": [
+  {
+   "id": "W09-T7-4",
+   "code": "T7",
+   "sensors": [
+    "INV-04"
+   ],
+   "start": "2025-07-29T00:40",
+   "end": "2025-07-29T02:00",
+   "mag": 1.33,
+   "unit": null,
+   "frac": 0.0,
+   "week": 9
+  },
+  {
+   "id": "W16-T6-3",
+   "code": "T6",
+   "sensors": [
+    "INV-08",
+    "INV-05"
+   ],
+   "start": "2025-09-20T19:00",
+   "end": "2025-09-20T23:00",
+   "mag": 0.077,
+   "unit": null,
+   "frac": 0.0,
+   "week": 16
+  },
+  {
+   "id": "W17-T6-3",
+   "code": "T6",
+   "sensors": [
+    "INV-05",
+    "INV-01"
+   ],
+   "start": "2025-09-24T23:20",
+   "end": "2025-09-25T18:40",
+   "mag": 0.077,
+   "unit": null,
+   "frac": 0.0,
+   "week": 17
+  }
+ ],
+ "sweep_false_positive_stretches": 27,
+ "sweep_false_positive_by_check": {
+  "COPY": 9,
+  "JUMP": 18
+ },
+ "sweep_trials": 600,
+ "sweep_trials_per_point": 24,
+ "sweep": [
+  {
+   "case": "T1",
+   "unit": "min",
+   "direction": "smallest clock shift caught",
+   "smallest_detected": 60,
+   "points": [
+    {
+     "mag": 10,
+     "rate": 0.0,
+     "n": 24
+    },
+    {
+     "mag": 20,
+     "rate": 0.0,
+     "n": 24
+    },
+    {
+     "mag": 30,
+     "rate": 0.042,
+     "n": 24
+    },
+    {
+     "mag": 60,
+     "rate": 1.0,
+     "n": 24
+    },
+    {
+     "mag": 120,
+     "rate": 0.917,
+     "n": 24
+    },
+    {
+     "mag": 180,
+     "rate": 1.0,
+     "n": 24
+    }
+   ]
+  },
+  {
+   "case": "T3",
+   "unit": "unit system",
+   "direction": "categorical: which wrong unit is caught",
+   "smallest_detected": "K, F",
+   "points": [
+    {
+     "mag": "K",
+     "rate": 1.0,
+     "n": 24
+    },
+    {
+     "mag": "F",
+     "rate": 1.0,
+     "n": 24
+    }
+   ]
+  },
+  {
+   "case": "T6",
+   "unit": "K",
+   "direction": "largest copy noise (sigma) still caught",
+   "smallest_detected": 0.1,
+   "points": [
+    {
+     "mag": 0.02,
+     "rate": 0.958,
+     "n": 24
+    },
+    {
+     "mag": 0.05,
+     "rate": 1.0,
+     "n": 24
+    },
+    {
+     "mag": 0.1,
+     "rate": 0.958,
+     "n": 24
+    },
+    {
+     "mag": 0.15,
+     "rate": 0.875,
+     "n": 24
+    },
+    {
+     "mag": 0.2,
+     "rate": 0.292,
+     "n": 24
+    },
+    {
+     "mag": 0.3,
+     "rate": 0.0,
+     "n": 24
+    }
+   ]
+  },
+  {
+   "case": "T7",
+   "unit": "min",
+   "direction": "shortest freeze caught",
+   "smallest_detected": 360,
+   "points": [
+    {
+     "mag": 20,
+     "rate": 0.0,
+     "n": 24,
+     "rate_daylight": 0.0,
+     "n_daylight": 14
+    },
+    {
+     "mag": 30,
+     "rate": 0.0,
+     "n": 24,
+     "rate_daylight": 0.0,
+     "n_daylight": 7
+    },
+    {
+     "mag": 60,
+     "rate": 0.625,
+     "n": 24,
+     "rate_daylight": 0.778,
+     "n_daylight": 9
+    },
+    {
+     "mag": 120,
+     "rate": 0.833,
+     "n": 24,
+     "rate_daylight": 1.0,
+     "n_daylight": 13
+    },
+    {
+     "mag": 360,
+     "rate": 1.0,
+     "n": 24,
+     "rate_daylight": 1.0,
+     "n_daylight": 10
+    }
+   ]
+  },
+  {
+   "case": "J1",
+   "unit": "K",
+   "direction": "smallest injected jump caught",
+   "smallest_detected": 5,
+   "points": [
+    {
+     "mag": 2,
+     "rate": 0.083,
+     "n": 24
+    },
+    {
+     "mag": 3,
+     "rate": 0.583,
+     "n": 24
+    },
+    {
+     "mag": 5,
+     "rate": 1.0,
+     "n": 24
+    },
+    {
+     "mag": 8,
+     "rate": 1.0,
+     "n": 24
+    },
+    {
+     "mag": 12,
+     "rate": 1.0,
+     "n": 24
+    },
+    {
+     "mag": 25,
+     "rate": 1.0,
+     "n": 24
+    }
+   ]
+  },
+  {
+   "case": "T5",
+   "unit": "K",
+   "label": "Pasted warm patch, 600 m, hard edge",
+   "smallest_detected": 1,
+   "false_positive_rate": 0.0,
+   "false_positive_detail": {
+    "rectangles_per_scene": {
+     "20250727": 0,
+     "20250719": 0
+    },
+    "windows": 400,
+    "rate": 0.0
+   },
+   "positions": 24,
+   "points": [
+    {
+     "mag": 0.5,
+     "rate": 0.042
+    },
+    {
+     "mag": 1,
+     "rate": 0.958
+    },
+    {
+     "mag": 2,
+     "rate": 1.0
+    },
+    {
+     "mag": 3,
+     "rate": 0.958
+    },
+    {
+     "mag": 5,
+     "rate": 0.958
+    },
+    {
+     "mag": 10,
+     "rate": 0.958
+    }
+   ],
+   "feathered": {
+    "smallest_detected": 3,
+    "points": [
+     {
+      "mag": 0.5,
+      "rate": 0.0
+     },
+     {
+      "mag": 1,
+      "rate": 0.0
+     },
+     {
+      "mag": 2,
+      "rate": 0.292
+     },
+     {
+      "mag": 3,
+      "rate": 0.917
+     },
+     {
+      "mag": 5,
+      "rate": 0.875
+     },
+     {
+      "mag": 10,
+      "rate": 0.875
+     }
+    ]
+   },
+   "note": "content check only; the hash check detects every magnitude"
+  },
+  {
+   "case": "T4",
+   "unit": "scene",
+   "label": "Layer of 19.07 served as 27.07",
+   "smallest_detected": "detected",
+   "detected": true,
+   "false_positive_rate": 0.0,
+   "points": [
+    {
+     "mag": 1,
+     "rate": 1.0
+    }
+   ],
+   "note": "one substituted scene; detected by cloud and fire-signature mismatch, and always by the hash"
+  }
+ ],
+ "notes": [
+  "The checks were revised once after a first look at the held-out weeks (night-time pyranometer, fault cool-down, load-driven transformer heating, copy attribution, copied feed escalates to INSPECT). Weeks 6-20 are therefore not a fully blind test.",
+  "Sensor data is simulated; the weather that drives it is real (ERA5 and LSA SAF satellite radiation, cached).",
+  "Thresholds were tuned on weeks 1-5 only; all reported numbers are from weeks 6-20.",
+  "Event-level scoring: a tamper counts as detected when at least 50 % of its samples are flagged untrusted; a fault counts as caught when the alarm (INSPECT or ACT) is raised at some point during it.",
+  "Hidden-fault recall: for a real fault masked by a copied feed (T6), the alarm must be held for at least 80 % of the masked stretch.",
+  "False alarms: alarm episodes of at least 20 min that do not overlap a real fault (a 3 h cool-down tail after a fault is allowed). Alarms caused by tampering count as false alarms.",
+  "B0, B1 and fusion without verification have no notion of trust, so tamper recall and precision are not applicable to them.",
+  "Detection delay is measured on the recorded week (batch). The copy check uses a centred 4 h window, so in live operation a copied feed would be confirmed about 2 h after it starts.",
+  "The clock check works per UTC day; clock shifts were generated day-aligned.",
+  "Tamper precision counts every untrusted stretch that overlaps no tamper as a false positive, including stretches on a sensor with a real fault; those are also listed under faults_wrongly_distrusted.",
+  "A hidden fault is only held at INSPECT if the anomaly was already visible in trusted data before the feed was swapped; a swap in the first hour of a slow fault is flagged untrusted (WATCH) but not escalated.",
+  "Sweep: one tamper per trial on held-out weather, 4-day runs (day 1 trains the model); T7 also reports the rate for freezes that start in daylight, which is what the liveness check claims."
+ ],
+ "runtime_s": 11.9,
+ "generated_at": "2026-11-28T20:30:40Z"
+}

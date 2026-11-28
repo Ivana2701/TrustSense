@@ -1,0 +1,47 @@
+{
+  "id": "MET-01-GHI@2025-07-26T16:00:00Z",
+  "sensor": "MET-01-GHI",
+  "time": "2025-07-26T16:00:00Z",
+  "simulated_sensor_data": true,
+  "value": 364.99,
+  "expected": 341.3,
+  "unit": "W/m2",
+  "trust": "untrusted",
+  "A": 0.0,
+  "A_source": "held from the last trusted reading",
+  "Q": 0.75,
+  "C": 0.0,
+  "S": 1.0,
+  "risk": 0.35,
+  "verdict": "WATCH",
+  "naive_verdict": "OK",
+  "naive_risk": 0.0,
+  "next_step": "Feed is untrusted and there was no anomaly before it failed: check the sensor and its telemetry path.",
+  "checks": [
+    {
+      "name": "provenance",
+      "score": 1.0,
+      "reason": "hash valid, timestamps continuous, clock in phase with the sun"
+    },
+    {
+      "name": "liveness",
+      "score": 1.0,
+      "reason": "value is moving with irradiance"
+    },
+    {
+      "name": "physics",
+      "score": 0.0,
+      "reason": "pyranometer reads 567 W/m2, above the clear-sky limit for this sun position (375 W/m2, pvlib Ineichen)"
+    },
+    {
+      "name": "agreement",
+      "score": 1.0,
+      "reason": "independent of neighbours; met mast agrees with ERA5 and satellite"
+    }
+  ],
+  "model": null,
+  "monte_carlo_runs": 200,
+  "public_key": "899e6c6c1faf8f9bff32137850620affd066333578be6ed8ddcdb61a48c159b1",
+  "signature": "79fa4f3e086856bb3a25ff370286e2e94e5f74a105b1c0095b7ae87489ea2e113ea430fbcf734045fb3e5c37bdc3a6fe930f8da61c48238bcf4692161d7a5703",
+  "ledger_hash": "93ef71dc6c503770e501c508a7c6a831edf5514a12b809961dfcbf115f361525"
+}

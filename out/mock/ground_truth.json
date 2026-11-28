@@ -1,0 +1,93 @@
+{
+  "site": {
+    "name": "Struma Valley PV (simulated park)",
+    "label": "simulated park",
+    "lat": 41.585,
+    "lon": 23.215,
+    "capacity_mw": 10
+  },
+  "start": "2025-07-20",
+  "days": 7,
+  "step_min": 10,
+  "seed": 7,
+  "simulated": true,
+  "weather": "real: ERA5 + LSA SAF satellite radiation (see out/copernicus/*.prov.json)",
+  "records": 15120,
+  "events": [
+    {
+      "id": "F1",
+      "code": "F1",
+      "type": "fault",
+      "sensors": [
+        "INV-07"
+      ],
+      "start": "2025-07-23T08:00",
+      "end": "2025-07-24T18:00",
+      "mag": 18.0,
+      "title": "Real fault: INV-07 cooling failure, gradual overheating"
+    },
+    {
+      "id": "T6",
+      "code": "T6",
+      "type": "tamper",
+      "sensors": [
+        "INV-07",
+        "INV-06"
+      ],
+      "start": "2025-07-23T10:30",
+      "end": "2025-07-24T18:00",
+      "mag": 0.05,
+      "title": "INV-07 feed replaced by a copy of INV-06 (hides F1)"
+    },
+    {
+      "id": "T7",
+      "code": "T7",
+      "type": "tamper",
+      "sensors": [
+        "INV-03"
+      ],
+      "start": "2025-07-22T09:00",
+      "end": "2025-07-22T15:00",
+      "mag": 6.0,
+      "title": "INV-03 frozen value for 6 h"
+    },
+    {
+      "id": "J1",
+      "code": "J1",
+      "type": "tamper",
+      "sensors": [
+        "INV-05"
+      ],
+      "start": "2025-07-24T11:00",
+      "end": "2025-07-24T11:40",
+      "mag": 25.0,
+      "title": "INV-05 injected +25 K jump"
+    },
+    {
+      "id": "T1",
+      "code": "T1",
+      "type": "tamper",
+      "sensors": [
+        "TR-01",
+        "TR-01-LOAD"
+      ],
+      "start": "2025-07-25T00:00",
+      "end": "2025-07-26T00:00",
+      "mag": 180.0,
+      "title": "TR-01 clock shifted by 3 h"
+    },
+    {
+      "id": "C1",
+      "code": "C1",
+      "type": "fault",
+      "sensors": [
+        "TR-01",
+        "TR-01-LOAD"
+      ],
+      "start": "2025-07-26T10:00",
+      "end": "2025-07-26T14:00",
+      "mag": 45.0,
+      "title": "Real event: transformer overload"
+    }
+  ]
+}
