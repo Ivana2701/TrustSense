@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustSense · Trust the sensor before you trust the alarm</title>
+<meta name="description" content="TrustSense verifies every sensor reading against physics, neighbours and Copernicus satellites before it is allowed to move the risk score.">
+<meta name="theme-color" content="#060a13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060a13'/%3E%3Cpath d='M16 5l9 4v7c0 6-4 9.500-9 11-5-1.500-9-5-9-11V9z' fill='none' stroke='%235ee6d0' stroke-width='2.200'/%3E%3Cpath d='M11.500 16l3.200 3.200 6-6.400' fill='none' stroke='%235ee6d0' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/landing.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/three-addons/",
+  "satellite.js": "./vendor/satellite/index.js"
+} }
+</script>
+<script src="data/dashboard_data.js" onerror="window.TS_PIPELINE_MISSING=true"></script>
+<script src="data/sample_data.js"></script>
+</head>
+<body>
+<a class="skip" href="#problem">Skip the 3D intro</a>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header class="nav glass" id="nav">
+  <a class="brand" href="#top" aria-label="TrustSense home">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 4.500v7.500c0 6.500-4.300 10.500-10 12-5.700-1.500-10-5.500-10-12V8.500z" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M11 16.200l3.500 3.500 6.500-7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>TrustSense</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#problem">Problem</a>
+    <a href="#checks">Trust checks</a>
+    <a href="#results">Results</a>
+    <a href="#data">Real data</a>
+    <a href="#space">EU Space</a>
+  </nav>
+  <div class="nav-right">
+    <span id="badges" class="badges"></span>
+    <a class="btn btn-primary btn-sm" href="dashboard.html">Open dashboard</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Scroll-driven 3D stage. Captions fade by scroll progress (data-a..data-b). -->
+  <section id="stage" aria-label="Introduction">
+    <div class="sticky">
+      <div class="cap cap-hero" data-a="-1" data-b="0.105">
+        <p class="eyebrow">Sensor trust for critical energy assets</p>
+        <h1>Trust the sensor<br>before you trust<br>the <span class="grad">alarm.</span></h1>
+        <p class="lead">TrustSense checks every reading against physics, its neighbours and Copernicus satellites. Only verified signals are allowed to move the risk score.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="dashboard.html">Open the live demo</a>
+          <a class="btn" href="#problem">How it works</a>
+        </div>
+        <p class="scroll-hint"><span class="mouse" aria-hidden="true"></span>Scroll to fly from orbit to one inverter</p>
+      </div>
+
+      <div class="cap cap-side" data-a="0.125" data-b="0.265">
+        <p class="eyebrow">Independent witnesses in orbit</p>
+        <h2>Satellites do not share<br>the park's SCADA network.</h2>
+        <p class="lead">These are live orbits, propagated from <span id="n-tle" class="num"></span> published element sets. An attacker who owns the sensors still cannot edit what Sentinel and Landsat saw.</p>
+        <ul class="legend" id="legend"></ul>
+        <p class="dim small">Orbit altitudes are compressed for display.</p>
+      </div>
+
+      <div class="cap cap-side" data-a="0.3" data-b="0.47">
+        <p class="eyebrow" id="site-coords"></p>
+        <h2 id="site-name"></h2>
+        <p class="lead">One week of real weather from Copernicus ERA5 and CAMS, 20 to 27 July 2025, the week of the wildfire mapped by Copernicus EMS near Strumyani. The park's own sensors are simulated on top of it.</p>
+        <p><span class="chip chip-sim">simulated sensor data</span></p>
+      </div>
+
+      <div class="cap cap-park" data-a="0.535" data-b="0.655">
+        <p class="eyebrow">Act 1 · a real fault</p>
+        <h2 id="act1-title">An inverter starts to overheat.</h2>
+        <p class="lead" id="act1-body"></p>
+      </div>
+      <div class="cap cap-park" data-a="0.675" data-b="0.795">
+        <p class="eyebrow eyebrow-bad">Act 2 · a plain dashboard</p>
+        <h2 id="act2-title">Its signal is swapped for a neighbour's. Everything turns green.</h2>
+        <p class="lead" id="act2-body"></p>
+      </div>
+      <div class="cap cap-park" data-a="0.815" data-b="2">
+        <p class="eyebrow">Act 3 · TrustSense</p>
+        <h2 id="act3-title">The copy is caught. The risk stays where the truth left it.</h2>
+        <p class="lead" id="act3-body"></p>
+        <div class="cta"><a class="btn btn-primary" href="dashboard.html">Replay it in the dashboard</a></div>
+      </div>
+
+      <aside class="hud glass" id="hud" aria-live="polite">
+        <div class="hud-row"><span class="dim">Park time</span><strong id="hud-time" class="num"></strong></div>
+        <div class="hud-row"><span class="dim">View</span><span id="hud-mode" class="chip"></span></div>
+        <div class="hud-row"><span class="dim" id="hud-sensor"></span><span><span id="hud-verdict" class="chip verdict"></span> <span id="hud-trust" class="chip trust"></span></span></div>
+        <div class="hud-row"><span class="dim">Risk</span><div class="meter hud-meter"><i id="hud-risk"></i></div><strong id="hud-risk-n" class="num"></strong></div>
+      </aside>
+      <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+    </div>
+  </section>
+
+  <div class="solid">
+  <section id="problem" class="sec">
+    <div class="wrap two">
+      <div>
+        <p class="eyebrow">Problem</p>
+        <h2>Dashboards believe sensors.<br>Nobody checks the sensors.</h2>
+      </div>
+      <div class="stack">
+        <p class="lead">A frozen value, a shifted clock or a replayed neighbour looks like a healthy asset. The alarm that should have fired never does, and the operator learns about the fault from the smoke.</p>
+        <p class="lead">In the week of this demo a wildfire burned next to the valley. <span id="fire-fact"></span></p>
+      </div>
+    </div>
+    <div class="wrap figs" id="figs"></div>
+  </section>
+
+  <section id="checks" class="sec">
+    <div class="wrap">
+      <p class="eyebrow">Four trust checks</p>
+      <h2>Every reading is questioned four ways.</h2>
+      <div class="grid4">
+        <article class="card card-pad check">
+          <span class="check-n">1</span><h3>Provenance</h3>
+          <p class="muted">sha256 on every record and file, a hash chain signed with ed25519, gaps and duplicates, and whether the sensor's clock agrees with the sun.</p>
+          <p class="catches"><span class="chip trust t-2">T1 shifted clock</span><span class="chip trust t-2">T4 swapped layer</span><span class="chip trust t-2">T5 patched scene</span></p>
+        </article>
+        <article class="card card-pad check">
+          <span class="check-n">2</span><h3>Liveness</h3>
+          <p class="muted">A value that stays identical for 30 minutes while irradiance keeps changing is not a measurement.</p>
+          <p class="catches"><span class="chip trust t-2">T7 frozen sensor</span></p>
+        </article>
+        <article class="card card-pad check">
+          <span class="check-n">3</span><h3>Physics</h3>
+          <p class="muted">Inverter temperature follows air temperature and irradiance. Jumps faster than heat can move are rejected; slow, plausible rises are real alarms.</p>
+          <p class="catches"><span class="chip trust t-2">J1 impossible jump</span><span class="chip trust t-2">T3 wrong units</span></p>
+        </article>
+        <article class="card card-pad check">
+          <span class="check-n">4</span><h3>Agreement</h3>
+          <p class="muted">Neighbours that agree too well are copies. The met mast is compared with ERA5 and satellite radiation; CAMS and Sentinel-2 answer whether there is smoke.</p>
+          <p class="catches"><span class="chip trust t-2">T6 replayed neighbour</span></p>
+        </article>
+      </div>
+      <div class="card card-pad risk-row">
+        <div><h3>Then, and only then, risk.</h3><p class="muted">An untrusted signal cannot lower the risk. The last trusted anomaly is held until someone looks.</p></div>
+        <dl class="aqcs">
+          <div><dt>A</dt><dd>How unusual is the heat for this sensor</dd></div>
+          <div><dt>Q</dt><dd>How clean is the signal</dd></div>
+          <div><dt>C</dt><dd>How many independent sources confirm it</dd></div>
+          <div><dt>S</dt><dd>Share of 200 noisy re-runs with the same verdict</dd></div>
+        </dl>
+        <div class="verdicts"><span class="chip verdict v-0">OK</span><span class="chip verdict v-1">WATCH</span><span class="chip verdict v-2">INSPECT</span><span class="chip verdict v-3">ACT</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="sec">
+    <div class="wrap">
+      <p class="eyebrow">Results</p>
+      <h2 id="results-title">Scored against ground truth.</h2>
+      <p class="lead" id="results-lead"></p>
+      <div class="stats" id="stats"></div>
+      <div class="card table-card"><div class="table-scroll"><table id="methods"></table></div></div>
+      <h3 class="sub">Smallest manipulation caught</h3>
+      <div class="sweep" id="sweep"></div>
+      <div class="notes" id="results-notes"></div>
+    </div>
+  </section>
+
+  <section id="data" class="sec">
+    <div class="wrap">
+      <p class="eyebrow">Real data</p>
+      <h2>Real weather. Real scenes. Hashed on arrival.</h2>
+      <p class="lead">Every file below was downloaded once from a public service, hashed, and written to the ledger. The demo then runs without a network.</p>
+      <div class="sources" id="sources"></div>
+    </div>
+  </section>
+
+  <section id="space" class="sec">
+    <div class="wrap two">
+      <div>
+        <p class="eyebrow">EU Space</p>
+        <h2>Built on Copernicus.<br>Ready for Galileo.</h2>
+      </div>
+      <ul class="space-list">
+        <li><strong>Copernicus ERA5</strong><span>Air temperature, wind and radiation that drive the thermal model. Retrieved via Open-Meteo.</span></li>
+        <li><strong>Copernicus CAMS</strong><span>PM2.5 and aerosol optical depth: is there smoke over the park?</span></li>
+        <li><strong>Sentinel-2</strong><span>SWIR imagery of the fire and the burned area, before and after.</span></li>
+        <li><strong>Landsat 8/9</strong><span>Surface temperature scene over the park, used for the tampered-scene check.</span></li>
+        <li><strong>Sentinel-3 SLSTR</strong><span>Catalogue trace in the Copernicus Data Space: product name, id and checksum.</span></li>
+        <li><strong>Copernicus EMS <span id="ems-code"></span></strong><span id="ems-text">Rapid Mapping activation used as ground truth for the fire.</span></li>
+        <li class="next"><strong>Galileo OSNMA <span class="chip chip-next">Next</span></strong><span>Authenticated time for the provenance check.</span></li>
+        <li class="next"><strong>REST API · SIEM <span class="chip chip-next">Next</span></strong><span>Verdicts delivered to SCADA and security tooling.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec cta-sec">
+    <div class="wrap center">
+      <h2>See the swap happen.</h2>
+      <p class="lead">Seventy seconds, one park, six injected cases. Toggle the plain dashboard and watch the fault disappear.</p>
+      <div class="cta"><a class="btn btn-primary" href="dashboard.html">Open dashboard</a></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>TrustSense · CASSINI Hackathon</span>
+      <span class="dim">Park sensors are simulated. Weather and satellite data are real; sources and hashes are listed above.</span>
+    </div>
+  </footer>
+  </div>
+</main>
+
+<script type="module" src="js/landing.js"></script>
+</body>
+</html>
