@@ -1,0 +1,15 @@
+{
+  "service": "Copernicus Atmosphere Monitoring Service (CAMS)",
+  "dataset": "CAMS global atmospheric composition",
+  "via": "Open-Meteo Air Quality API (no ADS account)",
+  "request_url": "https://air-quality-api.open-meteo.com/v1/air-quality?hourly=aerosol_optical_depth&domains=cams_global&latitude=41.585&longitude=23.215&start_date=2025-06-02&end_date=2025-10-19&timezone=UTC",
+  "grid_lat": 41.600006,
+  "grid_lon": 23.199997,
+  "units": {
+    "time": "iso8601",
+    "aerosol_optical_depth": ""
+  },
+  "retrieved_at": "2026-11-28T20:09:48Z",
+  "file": "cams_global_2025-06-02_2025-10-19.csv",
+  "sha256": "28fbc380817fbea3ae50f627e6ee9c25db7a7c8be65f747c80232060bd53527f"
+}

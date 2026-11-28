@@ -1,0 +1,8 @@
+{
+  "service": "Copernicus Data Space Ecosystem",
+  "dataset": "Sentinel-3 SLSTR L2 LST catalogue records",
+  "via": "CDSE OData (no account)",
+  "file": "cdse_s3_trace.json",
+  "sha256": "004366ffcede926bf69b2dcda9ac3c5b29338aeee80fac3d15e9a05bbf220ab8",
+  "retrieved_at": "2026-11-28T20:11:23Z"
+}

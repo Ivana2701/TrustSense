@@ -1,0 +1,18 @@
+{
+  "service": "Copernicus Atmosphere Monitoring Service (CAMS)",
+  "dataset": "CAMS European air quality reanalysis/forecast",
+  "via": "Open-Meteo Air Quality API (no ADS account)",
+  "request_url": "https://air-quality-api.open-meteo.com/v1/air-quality?hourly=pm2_5%2Cpm10%2Ccarbon_monoxide%2Cdust&domains=cams_europe&latitude=41.585&longitude=23.215&start_date=2025-06-02&end_date=2025-10-19&timezone=UTC",
+  "grid_lat": 41.6,
+  "grid_lon": 23.2,
+  "units": {
+    "time": "iso8601",
+    "pm2_5": "\u03bcg/m\u00b3",
+    "pm10": "\u03bcg/m\u00b3",
+    "carbon_monoxide": "\u03bcg/m\u00b3",
+    "dust": "\u03bcg/m\u00b3"
+  },
+  "retrieved_at": "2026-11-28T20:09:48Z",
+  "file": "cams_2025-06-02_2025-10-19.csv",
+  "sha256": "061bdf94f00fa23f04d2cff6cdf642a21e8cac782cc6dcc52e9959f05e59caf5"
+}

@@ -1,0 +1,20 @@
+{
+  "service": "USGS/NASA Landsat Collection 2 Level-2",
+  "dataset": "Surface Temperature (ST_B10)",
+  "product_id": "LC08_L2SP_184031_20250727_02_T1",
+  "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+  "asset": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2025/184/031/LC08_L2SP_184031_20250727_20250805_02_T1/LC08_L2SP_184031_20250727_20250805_02_T1_ST_B10.TIF",
+  "datetime": "2025-07-27T09:10:00.225487Z",
+  "platform": "landsat-8",
+  "cloud_cover": 0.99,
+  "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+  ],
+  "crs": "EPSG:32634",
+  "retrieved_at": "2026-11-28T20:11:07Z",
+  "file": "landsat_st_20250727.tif",
+  "sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d"
+}

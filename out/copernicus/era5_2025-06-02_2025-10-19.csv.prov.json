@@ -1,0 +1,20 @@
+{
+  "service": "Copernicus Climate Change Service (C3S)",
+  "dataset": "ERA5 hourly reanalysis",
+  "via": "Open-Meteo Archive API (no CDS account)",
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?hourly=temperature_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdirect_normal_irradiance%2Cdiffuse_radiation%2Ccloud_cover&models=era5&wind_speed_unit=ms&latitude=41.585&longitude=23.215&start_date=2025-06-02&end_date=2025-10-19&timezone=UTC",
+  "grid_lat": 41.5,
+  "grid_lon": 23.25,
+  "units": {
+    "time": "iso8601",
+    "temperature_2m": "\u00b0C",
+    "wind_speed_10m": "m/s",
+    "shortwave_radiation": "W/m\u00b2",
+    "direct_normal_irradiance": "W/m\u00b2",
+    "diffuse_radiation": "W/m\u00b2",
+    "cloud_cover": "%"
+  },
+  "retrieved_at": "2026-11-28T20:09:48Z",
+  "file": "era5_2025-06-02_2025-10-19.csv",
+  "sha256": "8ab6e365e427cc3f28631ec51aeb078e9242b3bb2695bd49c55e84dd45307a35"
+}

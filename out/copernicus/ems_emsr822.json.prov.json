@@ -1,0 +1,8 @@
+{
+  "service": "Copernicus Emergency Management Service",
+  "dataset": "Rapid Mapping activation EMSR822",
+  "via": "https://mapping.emergency.copernicus.eu/activations/api/activations/EMSR822/",
+  "file": "ems_emsr822.json",
+  "sha256": "733d59602289a702c8d28db2949d9f6d5586609f7191d5cb65c1022a9ce15211",
+  "retrieved_at": "2026-11-28T20:11:24Z"
+}

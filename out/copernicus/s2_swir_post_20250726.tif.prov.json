@@ -1,0 +1,18 @@
+{
+  "service": "Copernicus Sentinel-2 L2A",
+  "dataset": "B12/B8A/B04 surface reflectance, 20 m",
+  "product_id": "S2C_MSIL2A_20250726T092051_R093_T34TFM_20250726T125415",
+  "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+  "datetime": "2025-07-26T09:20:51.025000Z",
+  "cloud_cover": 1.318038,
+  "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+  ],
+  "crs": "EPSG:32634",
+  "retrieved_at": "2026-11-28T20:11:17Z",
+  "file": "s2_swir_post_20250726.tif",
+  "sha256": "4ad7ef709fbca3eec4252090097f71ffe20fd5ccf4913728d88ea333d64aed8f"
+}

@@ -1,0 +1,16 @@
+{
+  "service": "EUMETSAT Meteosat (MSG) surface radiation",
+  "dataset": "LSA SAF MSG downward surface shortwave flux",
+  "via": "Open-Meteo Satellite Radiation API",
+  "request_url": "https://satellite-api.open-meteo.com/v1/archive?hourly=shortwave_radiation%2Cdirect_normal_irradiance&models=eumetsat_lsa_saf_msg&latitude=41.585&longitude=23.215&start_date=2025-06-02&end_date=2025-10-19&timezone=UTC",
+  "grid_lat": 41.6,
+  "grid_lon": 23.200005,
+  "units": {
+    "time": "iso8601",
+    "shortwave_radiation": "W/m\u00b2",
+    "direct_normal_irradiance": "W/m\u00b2"
+  },
+  "retrieved_at": "2026-11-28T20:09:49Z",
+  "file": "satrad_2025-06-02_2025-10-19.csv",
+  "sha256": "c37bb302ce16f17cbd4742d4f91003eb8aa9983205cd4df99c49db571ea1e296"
+}

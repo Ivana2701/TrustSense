@@ -1,0 +1,23 @@
+{
+  "code": "EMSR822",
+  "countries": [
+    {
+      "short_name": "Bulgaria"
+    }
+  ],
+  "category": {
+    "slug": "fire",
+    "name": "Wildfire"
+  },
+  "name": "Wildfire in Bulgaria and Republic of Serbia",
+  "centroid": "POINT (23.416672 41.721618)",
+  "activationTime": "2025-07-26T20:04:00",
+  "lastUpdate": "2025-08-05T11:46:28.844961",
+  "drmPhase": "response",
+  "closed": true,
+  "n_aois": 3,
+  "n_products": 10,
+  "search_snippet": "On 26 July 2025, two wildfires were reported to have affected the area near Strumyany in the Blagoevgrad region and the village of Rani Lug in the Pernik region, as well as the districts of Yambol and Haskovo in Bulgaria. The fires expanded rapidly due to high temperatures and strong winds. Coper...",
+  "past_items_search_text": "",
+  "url": "https://mapping.emergency.copernicus.eu/activations/EMSR822/"
+}

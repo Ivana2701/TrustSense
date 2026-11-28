@@ -1,0 +1,62 @@
+[
+  {
+    "name": "S3B_SL_2_LST____20250723T090055_20250723T090355_20250724T174507_0180_109_107_2160_ESA_O_NT_004.SEN3",
+    "id": "7b3e51b6-048c-3249-bdaa-659c5b8c51aa",
+    "start": "2025-07-23T09:00:55.297824Z",
+    "publication": "2025-07-24T17:59:51.122573Z",
+    "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/23/S3B_SL_2_LST____20250723T090055_20250723T090355_20250724T174507_0180_109_107_2160_ESA_O_NT_004.SEN3",
+    "size": 78134952,
+    "online": true,
+    "checksum": {
+      "MD5": "b4820f91c5f8ddc36b8be498295e991e",
+      "BLAKE3": "ac22a73c15ed248fb74ad4a42bc9d511a3276eb957de8c9c932f4d4c861aa7e9"
+    },
+    "catalogue": "Copernicus Data Space Ecosystem OData",
+    "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+    "name": "S3B_SL_2_LST____20250723T202050_20250723T202350_20250725T043640_0179_109_114_0540_ESA_O_NT_004.SEN3",
+    "id": "bd6f2e53-db6e-3a70-82ee-1742650e1c93",
+    "start": "2025-07-23T20:20:49.816324Z",
+    "publication": "2025-07-25T04:48:06.596167Z",
+    "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/23/S3B_SL_2_LST____20250723T202050_20250723T202350_20250725T043640_0179_109_114_0540_ESA_O_NT_004.SEN3",
+    "size": 63841691,
+    "online": true,
+    "checksum": {
+      "MD5": "57d4ed33e868f454f1e2b49ce24bd5fc",
+      "BLAKE3": "a88052a64dd5640f03e59a34db78ddf297b8505194bfd4333607aeef0d8c4460"
+    },
+    "catalogue": "Copernicus Data Space Ecosystem OData",
+    "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+    "name": "S3B_SL_2_LST____20250727T085711_20250727T090011_20250728T160846_0179_109_164_2160_ESA_O_NT_004.SEN3",
+    "id": "79b75bcc-bcfb-3c70-b5d0-a5bf5551f529",
+    "start": "2025-07-27T08:57:11.375800Z",
+    "publication": "2025-07-28T16:22:20.129639Z",
+    "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/27/S3B_SL_2_LST____20250727T085711_20250727T090011_20250728T160846_0179_109_164_2160_ESA_O_NT_004.SEN3",
+    "size": 78082689,
+    "online": true,
+    "checksum": {
+      "MD5": "1ee5c2c1401c5780043e3a652e3e22e9",
+      "BLAKE3": "cf12cf316cead7c03782ef5ae9badb263304696f15105a113de9eea4e398b185"
+    },
+    "catalogue": "Copernicus Data Space Ecosystem OData",
+    "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+    "name": "S3B_SL_2_LST____20250727T201706_20250727T202006_20250729T021141_0179_109_171_0540_ESA_O_NT_004.SEN3",
+    "id": "975cc06a-a069-34bb-99f8-5fcf466f0a94",
+    "start": "2025-07-27T20:17:06.059783Z",
+    "publication": "2025-07-29T02:22:40.717599Z",
+    "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/27/S3B_SL_2_LST____20250727T201706_20250727T202006_20250729T021141_0179_109_171_0540_ESA_O_NT_004.SEN3",
+    "size": 64572349,
+    "online": true,
+    "checksum": {
+      "MD5": "895039bae0986e78cd406f6343e45e47",
+      "BLAKE3": "f764eb7d9e73fe0963fa6532f6a65915421e9c0f9e81a74e789eb13461c822e9"
+    },
+    "catalogue": "Copernicus Data Space Ecosystem OData",
+    "queried_at": "2026-11-28T20:11:23Z"
+  }
+]

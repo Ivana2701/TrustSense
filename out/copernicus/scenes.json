@@ -1,0 +1,231 @@
+{
+ "landsat": {
+  "post": {
+   "service": "USGS/NASA Landsat Collection 2 Level-2",
+   "dataset": "Surface Temperature (ST_B10)",
+   "product_id": "LC08_L2SP_184031_20250727_02_T1",
+   "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+   "asset": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2025/184/031/LC08_L2SP_184031_20250727_20250805_02_T1/LC08_L2SP_184031_20250727_20250805_02_T1_ST_B10.TIF",
+   "datetime": "2025-07-27T09:10:00.225487Z",
+   "platform": "landsat-8",
+   "cloud_cover": 0.99,
+   "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+   ],
+   "crs": "EPSG:32634",
+   "retrieved_at": "2026-11-28T20:11:07Z",
+   "file": "landsat_st_20250727.tif",
+   "sha256": "105ccd1dde0d6683147d9298674d234801634459822f022405a0010ed097e85d",
+   "path": "out/copernicus/landsat_st_20250727.tif",
+   "bounds_wgs84": [
+    23.117481269758592,
+    41.52907924955914,
+    23.41299875257532,
+    41.750759668495895
+   ],
+   "min_c": 25.19696044921875,
+   "max_c": 53.7203369140625
+  },
+  "pre": {
+   "service": "USGS/NASA Landsat Collection 2 Level-2",
+   "dataset": "Surface Temperature (ST_B10)",
+   "product_id": "LC09_L2SP_184031_20250719_02_T1",
+   "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+   "asset": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2025/184/031/LC09_L2SP_184031_20250719_20250724_02_T1/LC09_L2SP_184031_20250719_20250724_02_T1_ST_B10.TIF",
+   "datetime": "2025-07-19T09:09:56.558293Z",
+   "platform": "landsat-9",
+   "cloud_cover": 10.51,
+   "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+   ],
+   "crs": "EPSG:32634",
+   "retrieved_at": "2026-11-28T20:11:08Z",
+   "file": "landsat_st_20250719.tif",
+   "sha256": "702bd8dd41ae9d01420d4f6b702071443625e5b1c26a6f98fa1b140f29114fb1",
+   "path": "out/copernicus/landsat_st_20250719.tif",
+   "bounds_wgs84": [
+    23.117481269758592,
+    41.52907924955914,
+    23.41299875257532,
+    41.750759668495895
+   ],
+   "min_c": 4.001800537109375,
+   "max_c": 52.0557861328125
+  }
+ },
+ "s2": {
+  "ids": [
+   "S2B_MSIL2A_20250721T092029_R093_T34TFM_20250721T120259",
+   "S2C_MSIL2A_20250726T092051_R093_T34TFM_20250726T125415",
+   "S2A_MSIL2A_20250728T092231_R093_T34TFM_20250728T111018"
+  ],
+  "pre": {
+   "service": "Copernicus Sentinel-2 L2A",
+   "dataset": "B12/B8A/B04 surface reflectance, 20 m",
+   "product_id": "S2B_MSIL2A_20250721T092029_R093_T34TFM_20250721T120259",
+   "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+   "datetime": "2025-07-21T09:20:29.024000Z",
+   "cloud_cover": 2.885226,
+   "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+   ],
+   "crs": "EPSG:32634",
+   "retrieved_at": "2026-11-28T20:11:13Z",
+   "file": "s2_swir_pre_20250721.tif",
+   "sha256": "524db04878abbab5ce6d76147364181066f633b7ce3aea8beadaa7b61ab98e82",
+   "bounds_wgs84": [
+    23.117481269758592,
+    41.52907924955914,
+    23.41299875257532,
+    41.750759668495895
+   ]
+  },
+  "post": {
+   "service": "Copernicus Sentinel-2 L2A",
+   "dataset": "B12/B8A/B04 surface reflectance, 20 m",
+   "product_id": "S2C_MSIL2A_20250726T092051_R093_T34TFM_20250726T125415",
+   "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+   "datetime": "2025-07-26T09:20:51.025000Z",
+   "cloud_cover": 1.318038,
+   "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+   ],
+   "crs": "EPSG:32634",
+   "retrieved_at": "2026-11-28T20:11:17Z",
+   "file": "s2_swir_post_20250726.tif",
+   "sha256": "4ad7ef709fbca3eec4252090097f71ffe20fd5ccf4913728d88ea333d64aed8f",
+   "bounds_wgs84": [
+    23.117481269758592,
+    41.52907924955914,
+    23.41299875257532,
+    41.750759668495895
+   ]
+  },
+  "post2": {
+   "service": "Copernicus Sentinel-2 L2A",
+   "dataset": "B12/B8A/B04 surface reflectance, 20 m",
+   "product_id": "S2A_MSIL2A_20250728T092231_R093_T34TFM_20250728T111018",
+   "via": "Microsoft Planetary Computer STAC (anonymous SAS)",
+   "datetime": "2025-07-28T09:22:31.024000Z",
+   "cloud_cover": 30.01771,
+   "window_utm": [
+    676641.3170007548,
+    4600285.28135257,
+    700641.3170007548,
+    4624285.28135257
+   ],
+   "crs": "EPSG:32634",
+   "retrieved_at": "2026-11-28T20:11:22Z",
+   "file": "s2_swir_post2_20250728.tif",
+   "sha256": "edec11e1e3157c7fec7614776e4eeffb0ad78ce45f618d6c8189ce6beae53df6",
+   "bounds_wgs84": [
+    23.117481269758592,
+    41.52907924955914,
+    23.41299875257532,
+    41.750759668495895
+   ]
+  },
+  "burned_ha_post": 13.6,
+  "active_fire_px_post": 65,
+  "burned_ha_post2": 594.4,
+  "active_fire_px_post2": 7772,
+  "method": "dNBR = NBR(pre) - NBR(post), NBR=(B8A-B12)/(B8A+B12); burned if dNBR > 0.27 on cloud-free pixels (SCL)"
+ },
+ "cdse": [
+  {
+   "name": "S3B_SL_2_LST____20250723T090055_20250723T090355_20250724T174507_0180_109_107_2160_ESA_O_NT_004.SEN3",
+   "id": "7b3e51b6-048c-3249-bdaa-659c5b8c51aa",
+   "start": "2025-07-23T09:00:55.297824Z",
+   "publication": "2025-07-24T17:59:51.122573Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/23/S3B_SL_2_LST____20250723T090055_20250723T090355_20250724T174507_0180_109_107_2160_ESA_O_NT_004.SEN3",
+   "size": 78134952,
+   "online": true,
+   "checksum": {
+    "MD5": "b4820f91c5f8ddc36b8be498295e991e",
+    "BLAKE3": "ac22a73c15ed248fb74ad4a42bc9d511a3276eb957de8c9c932f4d4c861aa7e9"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+   "name": "S3B_SL_2_LST____20250723T202050_20250723T202350_20250725T043640_0179_109_114_0540_ESA_O_NT_004.SEN3",
+   "id": "bd6f2e53-db6e-3a70-82ee-1742650e1c93",
+   "start": "2025-07-23T20:20:49.816324Z",
+   "publication": "2025-07-25T04:48:06.596167Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/23/S3B_SL_2_LST____20250723T202050_20250723T202350_20250725T043640_0179_109_114_0540_ESA_O_NT_004.SEN3",
+   "size": 63841691,
+   "online": true,
+   "checksum": {
+    "MD5": "57d4ed33e868f454f1e2b49ce24bd5fc",
+    "BLAKE3": "a88052a64dd5640f03e59a34db78ddf297b8505194bfd4333607aeef0d8c4460"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+   "name": "S3B_SL_2_LST____20250727T085711_20250727T090011_20250728T160846_0179_109_164_2160_ESA_O_NT_004.SEN3",
+   "id": "79b75bcc-bcfb-3c70-b5d0-a5bf5551f529",
+   "start": "2025-07-27T08:57:11.375800Z",
+   "publication": "2025-07-28T16:22:20.129639Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/27/S3B_SL_2_LST____20250727T085711_20250727T090011_20250728T160846_0179_109_164_2160_ESA_O_NT_004.SEN3",
+   "size": 78082689,
+   "online": true,
+   "checksum": {
+    "MD5": "1ee5c2c1401c5780043e3a652e3e22e9",
+    "BLAKE3": "cf12cf316cead7c03782ef5ae9badb263304696f15105a113de9eea4e398b185"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  },
+  {
+   "name": "S3B_SL_2_LST____20250727T201706_20250727T202006_20250729T021141_0179_109_171_0540_ESA_O_NT_004.SEN3",
+   "id": "975cc06a-a069-34bb-99f8-5fcf466f0a94",
+   "start": "2025-07-27T20:17:06.059783Z",
+   "publication": "2025-07-29T02:22:40.717599Z",
+   "s3_path": "/eodata/Sentinel-3/SLSTR/SL_2_LST___/2025/07/27/S3B_SL_2_LST____20250727T201706_20250727T202006_20250729T021141_0179_109_171_0540_ESA_O_NT_004.SEN3",
+   "size": 64572349,
+   "online": true,
+   "checksum": {
+    "MD5": "895039bae0986e78cd406f6343e45e47",
+    "BLAKE3": "f764eb7d9e73fe0963fa6532f6a65915421e9c0f9e81a74e789eb13461c822e9"
+   },
+   "catalogue": "Copernicus Data Space Ecosystem OData",
+   "queried_at": "2026-11-28T20:11:23Z"
+  }
+ ],
+ "ems": {
+  "code": "EMSR822",
+  "countries": [
+   {
+    "short_name": "Bulgaria"
+   }
+  ],
+  "category": {
+   "slug": "fire",
+   "name": "Wildfire"
+  },
+  "name": "Wildfire in Bulgaria and Republic of Serbia",
+  "centroid": "POINT (23.416672 41.721618)",
+  "activationTime": "2025-07-26T20:04:00",
+  "lastUpdate": "2025-08-05T11:46:28.844961",
+  "drmPhase": "response",
+  "closed": true,
+  "n_aois": 3,
+  "n_products": 10,
+  "search_snippet": "On 26 July 2025, two wildfires were reported to have affected the area near Strumyany in the Blagoevgrad region and the village of Rani Lug in the Pernik region, as well as the districts of Yambol and Haskovo in Bulgaria. The fires expanded rapidly due to high temperatures and strong winds. Coper...",
+  "past_items_search_text": "",
+  "url": "https://mapping.emergency.copernicus.eu/activations/EMSR822/"
+ }
+}

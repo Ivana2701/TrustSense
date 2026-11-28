@@ -1,0 +1,8 @@
+{
+  "service": "CelesTrak",
+  "dataset": "NORAD GP element sets",
+  "via": "celestrak.org gp.php",
+  "file": "tle.json",
+  "sha256": "805d24e006066c0b8d9e53bf31c5c58107df92b166df9850cce689393d853483",
+  "retrieved_at": "2026-11-28T20:11:27Z"
+}

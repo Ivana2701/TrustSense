@@ -1,0 +1,14 @@
+{
+  "service": "merged",
+  "dataset": "ERA5 + CAMS + satellite radiation",
+  "via": "sat/fetch_weather.py",
+  "inputs": {
+    "era5": "8ab6e365e427cc3f28631ec51aeb078e9242b3bb2695bd49c55e84dd45307a35",
+    "cams": "061bdf94f00fa23f04d2cff6cdf642a21e8cac782cc6dcc52e9959f05e59caf5",
+    "cams_global": "28fbc380817fbea3ae50f627e6ee9c25db7a7c8be65f747c80232060bd53527f",
+    "satrad": "c37bb302ce16f17cbd4742d4f91003eb8aa9983205cd4df99c49db571ea1e296"
+  },
+  "file": "weather_hourly.csv",
+  "sha256": "78970a3ff0e311be3cdaf80c659a4115cf14852c92b65f0c44bcfe095e8ec6a9",
+  "retrieved_at": "2026-11-28T20:09:49Z"
+}
