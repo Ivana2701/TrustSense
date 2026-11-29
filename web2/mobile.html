@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#060a13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TrustSense · Map</title>
+<meta name="description" content="TrustSense on the phone: the heatmap of logged problems across Bulgaria, and a way to report what you see.">
+<link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/bgmap.css">
+<link rel="stylesheet" href="css/mobile.css">
+<script src="data/dashboard_data.js" onerror="window.TS_PIPELINE_MISSING=true"></script>
+<script src="data/sample_data.js"></script>
+<script src="data/bulgaria.js"></script>
+<script src="data/twin_data.js"></script>
+<script src="js/bgmap.js"></script>
+</head>
+<body class="m-app">
+
+<header class="m-bar">
+  <a class="m-brand" href="index.html" aria-label="TrustSense home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.5 3v5.6c0 4.6-3.1 8.4-7.5 9.8-4.4-1.4-7.5-5.2-7.5-9.8V5.8z"/><path d="M8.5 12l2.4 2.4 4.6-5"/></svg>
+    <b>TrustSense</b>
+  </a>
+  <div class="m-seg" role="group" aria-label="Region">
+    <button type="button" data-region="bulgaria">Bulgaria</button>
+    <button type="button" data-region="gabrovo" aria-pressed="true">Gabrovo</button>
+    <button type="button" data-region="struma">Struma</button>
+  </div>
+</header>
+
+<main id="map" class="m-map" aria-label="Map of logged problems"></main>
+
+<button type="button" class="m-fab-layers" id="layersBtn" aria-expanded="false" aria-controls="map">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+  <span>Layers</span>
+</button>
+
+<!-- picking the place of a new report: the map moves under a fixed crosshair -->
+<div class="m-pick" id="pick" hidden>
+  <div class="m-cross" aria-hidden="true"><i></i></div>
+  <div class="m-pick-bar">
+    <p><b>Move the map to the spot</b><span id="pickWhere">Centre of the map</span></p>
+    <div class="m-pick-btns">
+      <button type="button" class="m-btn" id="pickCancel">Cancel</button>
+      <button type="button" class="m-btn" id="pickGps">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>My location
+      </button>
+      <button type="button" class="m-btn m-btn-primary" id="pickOk">Here</button>
+    </div>
+  </div>
+</div>
+
+<!-- the list of logged problems: a bottom sheet with a peek -->
+<section class="m-sheet" id="sheet" aria-label="Logged problems">
+  <button type="button" class="m-grip" id="grip" aria-expanded="false" aria-controls="list">
+    <i aria-hidden="true"></i>
+    <span class="m-sum"><span><b id="sumN">0</b> logged problems</span><small id="sumSub"></small></span>
+    <span class="m-dots" id="sumDots" aria-hidden="true"></span>
+  </button>
+  <div class="m-list" id="list"></div>
+</section>
+
+<button type="button" class="m-fab" id="reportBtn">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  <span>Report a signal</span>
+</button>
+
+<!-- the form for a new signal -->
+<div class="m-modal" id="formWrap" hidden>
+  <form class="m-form" id="form" aria-labelledby="formTitle">
+    <div class="m-form-h">
+      <h2 id="formTitle">Report a signal</h2>
+      <button type="button" class="m-x" id="formClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
+    <p class="m-where" id="formWhere"></p>
+    <fieldset class="m-kinds">
+      <legend>What do you see?</legend>
+      <label><input type="radio" name="kind" value="fire" required><span><svg viewBox="0 0 24 24"><path d="M12 3c.6 3.2 4.8 4.9 4.8 9.6A4.8 4.8 0 0 1 7.2 12.6c0-2 1-3.4 2-4.3.2 1.7 1 2.6 2 2.7C11 8.6 10.9 5.6 12 3z"/></svg>Fire or smoke</span></label>
+      <label><input type="radio" name="kind" value="dry_fuel"><span><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l8-8"/></svg>Dry vegetation</span></label>
+      <label><input type="radio" name="kind" value="flood"><span><svg viewBox="0 0 24 24"><path d="M12 3.2s6 6.4 6 10.9a6 6 0 0 1-12 0c0-4.5 6-10.9 6-10.9z"/></svg>Flooding</span></label>
+      <label><input type="radio" name="kind" value="dam_break"><span><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20V8.5l12-3V20"/><path d="M9 12h6M9 15.5h6"/></svg>Dam or levee</span></label>
+      <label><input type="radio" name="kind" value="power"><span><svg viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>Power line</span></label>
+      <label><input type="radio" name="kind" value="other"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 7v5M12 14.5v.5"/></svg>Something else</span></label>
+    </fieldset>
+    <label class="m-field">
+      <span>What exactly? <small>optional</small></span>
+      <textarea name="text" rows="3" maxlength="280" placeholder="e.g. Smoke above the forest road, wind from the west"></textarea>
+    </label>
+    <label class="m-field">
+      <span>You are</span>
+      <select name="role">
+        <option value="local">A local resident</option>
+        <option value="forest ranger">A forest ranger</option>
+        <option value="rail worker">A rail or utility worker</option>
+        <option value="anonymous">Anonymous</option>
+      </select>
+    </label>
+    <p class="m-fine">Your report is checked before it counts: origin, liveness, and agreement with Sentinel-2 and the weather. Until then it shows as <b class="st-p">awaiting validation</b>. It stays on this phone in this demo.</p>
+    <button type="submit" class="m-btn m-btn-primary m-send">Send report</button>
+  </form>
+</div>
+
+<div class="m-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/mobile.js"></script>
+</body>
+</html>
